@@ -1,0 +1,3066 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>铝小匠 · 日式银灰款快速出图与自动报价工具</title>
+<style>
+  :root {
+    --bg: #F1F5F9;
+    --panel: #FFFFFF;
+    --line: #CBD5E1;
+    --line-soft: #E2E8F0;
+    --ink: #0F172A;
+    --ink-2: #334155;
+    --muted: #64748B;
+    --primary: #1D4ED8;
+    --primary-bg: #EFF6FF;
+    --primary-hover: #1E40AF;
+    --amber: #B45309;
+    --amber-bg: #FFFBEB;
+    --danger: #DC2626;
+    --success: #15803D;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 顶部导航栏 */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #0F172A;
+    color: #FFFFFF;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.16);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-badge {
+    background: #2563EB;
+    color: #FFFFFF;
+    font-weight: 800;
+    font-size: 15px;
+    padding: 6px 12px;
+    border-radius: 7px;
+    letter-spacing: 0.5px;
+  }
+  .brand-title {
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: #94A3B8;
+    margin-top: 2px;
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .price-pill {
+    background: rgba(37, 99, 235, 0.25);
+    border: 1px solid rgba(147, 197, 253, 0.45);
+    color: #DBEAFE;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .price-pill strong {
+    color: #FFFFFF;
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  .btn {
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: #2563EB; color: #FFFFFF; }
+  .btn-primary:hover { background: #1D4ED8; }
+  .btn-success { background: #16A34A; color: #FFFFFF; }
+  .btn-success:hover { background: #15803D; }
+  .btn-dark { background: #1E293B; color: #E2E8F0; border-color: #334155; }
+  .btn-dark:hover { background: #334155; color: #FFFFFF; }
+  .btn-light { background: #FFFFFF; color: var(--ink); border-color: var(--line); }
+  .btn-light:hover { background: #F8FAFC; border-color: #94A3B8; }
+  .btn-soft { background: var(--primary-bg); color: var(--primary); border-color: #BFDBFE; }
+  .btn-soft:hover { background: #DBEAFE; }
+  .btn-amber { background: var(--amber-bg); color: var(--amber); border-color: #FDE68A; }
+  .btn-amber:hover { background: #FEF3C7; }
+  .btn-danger-soft { background: #FEF2F2; color: var(--danger); border-color: #FECACA; }
+  .btn-danger-soft:hover { background: #FEE2E2; }
+  .btn-sm { padding: 5px 10px; font-size: 12.5px; border-radius: 6px; }
+  .btn-xs { padding: 3px 8px; font-size: 12px; border-radius: 5px; }
+
+  /* 主体两栏：桌面端左右完全独立，左边滚选配件、右边图纸固定不动 */
+  .workspace {
+    display: grid;
+    grid-template-columns: 416px 1fr;
+    gap: 16px;
+    padding: 14px 16px;
+    max-width: 1920px;
+    width: 100%;
+    margin: 0 auto;
+    align-items: start;
+  }
+  .sidebar::-webkit-scrollbar,
+  .main-stage::-webkit-scrollbar {
+    width: 6px;
+  }
+  .sidebar::-webkit-scrollbar-thumb,
+  .main-stage::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 99px;
+  }
+  .sidebar::-webkit-scrollbar-thumb:hover,
+  .main-stage::-webkit-scrollbar-thumb:hover {
+    background: #94A3B8;
+  }
+
+  /* 左侧控制面板 */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .card-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .card-title .num {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    background: var(--primary-bg);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+  .field input[type="number"],
+  .field input[type="text"],
+  .field select {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    font-size: 13.5px;
+    font-family: inherit;
+    color: var(--ink);
+    background: #FFFFFF;
+  }
+  .field input:focus, .field select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+  }
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .seg-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .seg-btn {
+    padding: 7px 6px;
+    border: 1px solid var(--line);
+    background: #FFFFFF;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.12s;
+  }
+  .seg-btn.active {
+    background: var(--primary-bg);
+    border-color: var(--primary);
+    color: var(--primary);
+    box-shadow: inset 0 0 0 1px var(--primary);
+  }
+  .seg-btn small { display: block; font-size: 11px; font-weight: 500; opacity: 0.85; }
+
+  /* 组选择器 */
+  .bay-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .bay-tab {
+    flex: 1;
+    min-width: 68px;
+    padding: 7px 8px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: #F8FAFC;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-2);
+    cursor: pointer;
+    text-align: center;
+  }
+  .bay-tab.active {
+    background: #1D4ED8;
+    border-color: #1D4ED8;
+    color: #FFFFFF;
+  }
+  .bay-tab span { display: block; font-size: 11px; font-weight: 500; opacity: 0.9; }
+
+  .warn-box {
+    margin-top: 8px;
+    padding: 7px 10px;
+    border-radius: 7px;
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    color: #92400E;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* 6 大分组模板网格 */
+  .tpl-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .tpl-btn {
+    padding: 7px 8px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: #FFFFFF;
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.12s;
+    font-family: inherit;
+  }
+  .tpl-btn:hover {
+    border-color: var(--primary);
+    background: var(--primary-bg);
+  }
+  .tpl-btn.active {
+    background: var(--primary-bg);
+    border-color: var(--primary);
+    color: var(--primary);
+    box-shadow: inset 0 0 0 1px var(--primary);
+  }
+  .tpl-btn small {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 400;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .tpl-btn.active small { color: #1E40AF; }
+  .custom-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #F1F5F9;
+    color: #475569;
+  }
+  .custom-badge.is-custom {
+    background: #FEF3C7;
+    color: #B45309;
+  }
+
+  /* 全屋多房间管理条 */
+  .room-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .room-pill {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: #F8FAFC;
+    color: var(--ink-2);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.12s;
+    font-family: inherit;
+  }
+  .room-pill:hover { border-color: var(--primary); }
+  .room-pill.active {
+    background: #1D4ED8;
+    border-color: #1D4ED8;
+    color: #FFFFFF;
+  }
+  .room-pill .rm-ok {
+    font-size: 10.5px;
+    padding: 1px 5px;
+    border-radius: 99px;
+    background: #DCFCE7;
+    color: #15803D;
+    font-weight: 700;
+  }
+  .room-pill.active .rm-ok {
+    background: rgba(255, 255, 255, 0.24);
+    color: #FFFFFF;
+  }
+  .room-pill .rm-price {
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.85;
+  }
+  .room-bar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .quote-scope-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+  }
+
+  /* 配件添加按钮区 */
+  .add-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    margin-top: 10px;
+  }
+  .add-item-btn {
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.12s;
+  }
+  .add-item-btn:hover {
+    border-color: var(--primary);
+    background: var(--primary-bg);
+  }
+  .add-item-btn strong {
+    display: block;
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .add-item-btn span {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* 本组已添加配件列表 */
+  .item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 10px;
+    max-height: 290px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .item-row {
+    border: 1px solid var(--line-soft);
+    background: #F8FAFC;
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .item-row-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .item-tag {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 99px; display: inline-block; }
+  .dot-shelf { background: #B45309; }
+  .dot-rod { background: #2563EB; }
+  .dot-drawer1 { background: #6D5040; }
+  .dot-drawer2 { background: #4E3629; }
+  .dot-basket { background: #0284C7; }
+  .item-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .item-controls input[type="range"] {
+    flex: 1;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+  .item-controls input[type="number"] {
+    width: 68px;
+    padding: 3px 6px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    font-size: 12.5px;
+    text-align: center;
+  }
+
+  .check-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--ink-2);
+    padding: 4px 0;
+  }
+  .check-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .check-row input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  /* 右侧画布与报价区 */
+  .main-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .stage-bar {
+    background: var(--panel);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .view-tabs {
+    display: inline-flex;
+    background: #F1F5F9;
+    padding: 4px;
+    border-radius: 9px;
+    gap: 4px;
+  }
+  .view-tab {
+    border: none;
+    background: transparent;
+    padding: 7px 16px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-2);
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .view-tab.active {
+    background: #FFFFFF;
+    color: var(--primary);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+  }
+  .stage-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .canvas-wrap {
+    background: var(--panel);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .svg-frame {
+    width: 100%;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #FFFFFF;
+  }
+  .svg-frame svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .quote-preview-wrap {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  /* 底部小提示 */
+  .stage-tip {
+    font-size: 12.5px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 4px;
+  }
+
+  /* 单价设置弹窗 */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-mask.open { display: flex; }
+  .modal {
+    background: #FFFFFF;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 680px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+  }
+  .modal-head {
+    padding: 14px 18px;
+    background: #F8FAFC;
+    border-bottom: 1px solid var(--line-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-head h3 { font-size: 16px; font-weight: 700; }
+  .modal-body {
+    padding: 16px 18px;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 600px) {
+    .modal-body { grid-template-columns: 1fr; }
+  }
+  .modal-foot {
+    padding: 12px 18px;
+    background: #F8FAFC;
+    border-top: 1px solid var(--line-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #0F172A;
+    color: #FFFFFF;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 300;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.28);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .js-blocked-tip {
+    padding: 28px 18px;
+    text-align: center;
+    background: #FFFBEB;
+    color: #92400E;
+    line-height: 1.75;
+    font-size: 14px;
+  }
+  .js-blocked-tip strong {
+    display: block;
+    font-size: 16px;
+    color: #B45309;
+    margin-bottom: 8px;
+  }
+  .mobile-img-modal .modal {
+    max-width: 94vw;
+  }
+  .mobile-img-body {
+    padding: 12px;
+    text-align: center;
+    background: #F1F5F9;
+    overflow: auto;
+    max-height: 76vh;
+  }
+  .mobile-img-body img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 6px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.15);
+    display: block;
+    margin: 0 auto;
+  }
+
+  /* 桌面端：左右独立滚动，右边预览区不随左栏滑动 */
+  @media (min-width: 1121px) {
+    html, body {
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      position: static;
+      flex-shrink: 0;
+    }
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      align-items: stretch;
+    }
+    .sidebar {
+      height: 100%;
+      overflow-y: auto;
+      padding-right: 6px;
+      padding-bottom: 24px;
+      overscroll-behavior: contain;
+    }
+    .main-stage {
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 4px;
+    }
+    .stage-bar,
+    .stage-tip {
+      flex-shrink: 0;
+    }
+    .canvas-wrap {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+    }
+    .canvas-wrap::-webkit-scrollbar {
+      width: 7px;
+    }
+    .canvas-wrap::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 99px;
+    }
+    .canvas-wrap::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    #paneDrawing .svg-frame {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #FFFFFF;
+    }
+    #paneDrawing .svg-frame svg {
+      width: auto;
+      max-width: 100%;
+      max-height: calc(100vh - 210px);
+      height: auto;
+    }
+  }
+
+  /* 手机端：图纸置顶第一眼可见，防横向撑破 */
+  @media (max-width: 1120px) {
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    .topbar {
+      position: static;
+      padding: 10px 12px;
+      gap: 8px;
+      width: 100%;
+    }
+    .brand { min-width: 0; width: 100%; }
+    .brand-title { font-size: 14px; }
+    .brand-sub { display: none; }
+    .top-actions {
+      width: 100%;
+      gap: 6px;
+    }
+    .price-pill {
+      width: 100%;
+      justify-content: space-between;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+    .top-actions .btn {
+      flex: 1 1 calc(50% - 6px);
+      min-width: 0;
+      padding: 7px 6px;
+      font-size: 12px;
+      white-space: normal;
+    }
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      padding: 10px;
+      gap: 12px;
+      width: 100%;
+      max-width: 100%;
+    }
+    .main-stage {
+      order: -1;
+      min-width: 0;
+      width: 100%;
+    }
+    .sidebar {
+      min-width: 0;
+      width: 100%;
+    }
+    .card {
+      padding: 12px;
+      min-width: 0;
+      width: 100%;
+      overflow: hidden;
+    }
+    .grid-2, .grid-3, .seg-group, .tpl-grid, .add-grid {
+      min-width: 0;
+      width: 100%;
+    }
+    .grid-2 > *, .grid-3 > *, .seg-group > *, .tpl-grid > *, .add-grid > *,
+    .field, .field input, .field select, .check-row {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .btn { white-space: normal; text-align: center; }
+    .canvas-wrap {
+      padding: 8px;
+      overflow: hidden;
+      width: 100%;
+    }
+    .svg-frame {
+      width: 100%;
+      max-width: 100%;
+    }
+    .svg-frame svg {
+      width: 100% !important;
+      height: auto !important;
+      max-height: none !important;
+    }
+    .stage-bar {
+      padding: 8px 10px;
+      width: 100%;
+    }
+    .view-tabs { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+    .view-tab {
+      padding: 7px 6px;
+      font-size: 12.5px;
+      text-align: center;
+    }
+    .stage-tip {
+      font-size: 11.5px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge">铝小匠</div>
+    <div>
+      <div class="brand-title">日式银灰款 · 快速出图与自动报价工具</div>
+      <div class="brand-sub">立柱居中落地结构 · 自动配件联动拆单 · 一键导出高清格局图与报价单</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <div class="price-pill">
+      <span id="topTotalLabel">当前客户报价：</span>
+      <strong id="topTotalPrice">¥1,540</strong>
+    </div>
+    <button class="btn btn-dark" id="btnOpenPrices">⚙ 单价设置</button>
+    <button class="btn btn-primary" id="btnExportDrawing">⬇ 导出格局图 PNG</button>
+    <button class="btn btn-dark" id="btnExportAllDrawings" style="display:none;">⬇ 导出全部房间图</button>
+    <button class="btn btn-success" id="btnExportQuote">⬇ 导出报价单 PNG</button>
+    <button class="btn btn-dark" id="btnCopyText">📋 复制微信报价</button>
+  </div>
+</header>
+
+<main class="workspace">
+  <!-- 左侧操作区 -->
+  <aside class="sidebar">
+    <!-- 0. 客户与全屋多房间方案 -->
+    <section class="card" style="border-color:#BFDBFE;background:#FFFFFF;">
+      <div class="card-head">
+        <div class="card-title"><span class="num">户</span>客户与全屋房间方案</div>
+        <span id="lblRoomsCount" style="font-size:11.5px;font-weight:700;color:#1D4ED8;">共 1 个房间</span>
+      </div>
+      <div class="field">
+        <label>客户称呼 / 小区（整户共用，导出自动以此命名）</label>
+        <input type="text" id="inpCustomer" placeholder="例如：张姐家 / 金茂未来府8栋" value="">
+      </div>
+      <div class="room-pills" id="roomPills"></div>
+      <div class="room-bar-actions">
+        <button class="btn btn-success btn-xs" id="btnConfirmRoom">✓ 确认当前房间</button>
+        <button class="btn btn-soft btn-xs" id="btnAddRoom">＋ 新增房间</button>
+        <button class="btn btn-danger-soft btn-xs" id="btnDeleteRoom" style="display:none;">删本房间</button>
+      </div>
+    </section>
+
+    <!-- 1. 空间尺寸与骨架 -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="num">1</span>当前房间尺寸与立柱配置</div>
+        <button class="btn btn-soft btn-xs" id="btnResetBasic">恢复 1.6m 基础款</button>
+      </div>
+      <div class="field" style="margin-bottom:8px;">
+        <label>当前安装房间名称</label>
+        <select id="selRoom">
+          <option value="主卧">主卧</option>
+          <option value="次卧">次卧</option>
+          <option value="儿童房">儿童房</option>
+          <option value="书房">书房</option>
+          <option value="衣帽间">衣帽间</option>
+          <option value="玄关 / 储物间">玄关 / 储物间</option>
+        </select>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label>总宽 (mm)</label>
+          <input type="number" id="inpWidth" min="600" max="6000" step="10" value="1600">
+        </div>
+        <div class="field">
+          <label>层高 (mm)</label>
+          <input type="number" id="inpHeight" min="2000" max="3600" step="10" value="2600">
+        </div>
+        <div class="field">
+          <label>进深 (mm)</label>
+          <input type="number" id="inpDepth" min="400" max="1200" step="10" value="600">
+        </div>
+      </div>
+      <div class="chip-row">
+        <button class="btn btn-light btn-xs" data-preset-size="1000,2600,600,1">1×2.6m (1组)</button>
+        <button class="btn btn-light btn-xs" data-preset-size="1600,2600,600,2">1.6×2.6m (2组)</button>
+        <button class="btn btn-light btn-xs" data-preset-size="2400,2600,600,3">2.4×2.6m (3组)</button>
+        <button class="btn btn-light btn-xs" data-preset-size="3200,2600,600,4">3.2×2.6m (4组)</button>
+      </div>
+
+      <div class="grid-2" style="margin-top:8px;padding:6px 10px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:7px;">
+        <div class="check-row" style="padding:0;">
+          <label><input type="checkbox" id="chkLeftWall" checked> 左边有墙</label>
+        </div>
+        <div class="check-row" style="padding:0;">
+          <label><input type="checkbox" id="chkRightWall" checked> 右边有墙</label>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:10px;">
+        <label>银灰立柱高度（自动匹配单价）</label>
+        <div class="seg-group" id="postHeightGroup">
+          <button class="seg-btn active" data-ph="2000">2.0 米<small id="lblPh2000">¥150/根</small></button>
+          <button class="seg-btn" data-ph="2200">2.2 米<small id="lblPh2200">¥170/根</small></button>
+          <button class="seg-btn" data-ph="2400">2.4 米<small id="lblPh2400">¥200/根</small></button>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:8px;">
+        <div>
+          <div style="font-size:12.5px;font-weight:700;color:#0F172A;">分组数量：<span id="lblGroupSummary" style="color:#1D4ED8;">2 组（3 根立柱）</span></div>
+          <div style="font-size:11px;color:#64748B;">N 组自动配 N+1 根立柱</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-light btn-sm" id="btnRemoveBay">－ 减 1 组</button>
+          <button class="btn btn-soft btn-sm" id="btnAddBay">＋ 加 1 组</button>
+        </div>
+      </div>
+
+      <div class="chip-row" style="margin-top:10px;">
+        <button class="btn btn-amber btn-xs" id="btnTplBasic">一键排：基础款</button>
+        <button class="btn btn-amber btn-xs" id="btnTplDrawer">一键排：带双抽款</button>
+        <button class="btn btn-light btn-xs" id="btnEqualWidth">各组柱间净距一键均分</button>
+      </div>
+    </section>
+
+    <!-- 2. 逐组内部配件编辑 -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="num">2</span>每组模板与内部微调</div>
+        <span class="custom-badge" id="bayTplStatus">当前：1.基础款</span>
+      </div>
+
+      <div class="bay-tabs" id="bayTabs"></div>
+      <div id="widthWarnBox" class="warn-box" style="display:none;">
+        <span id="widthWarnText">各组宽之和与总宽不一致</span>
+        <button class="btn btn-amber btn-xs" id="btnFixWidth">同步总宽</button>
+      </div>
+
+      <div class="grid-2" style="margin-top:8px;align-items:end;">
+        <div class="field">
+          <label>本组柱间净距 (mm · 扣立柱)</label>
+          <input type="number" id="inpBayWidth" min="300" max="1500" step="1" value="761">
+        </div>
+        <div class="check-row" style="padding-bottom:6px;">
+          <label><input type="checkbox" id="chkTopShelf" checked> 本组配顶层板（+上托）</label>
+        </div>
+      </div>
+
+      <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-size:12px;font-weight:700;color:#334155;">点选本组标准模板：</span>
+        <button class="btn btn-danger-soft btn-xs" data-bay-tpl="clear">清空本组</button>
+      </div>
+      <div class="tpl-grid" id="bayTplGrid">
+        <button class="tpl-btn" data-bay-tpl="basic">1. 基础款<small>上下两排挂衣杆</small></button>
+        <button class="tpl-btn" data-bay-tpl="singleRod">2. 单挂衣杆款<small>仅上排长衣杆+留空</small></button>
+        <button class="tpl-btn" data-bay-tpl="shelfBasic">3. 层板款<small>基础款+中间层板</small></button>
+        <button class="tpl-btn" data-bay-tpl="drawer1">4. 单抽款<small>上挂杆+下悬空单抽</small></button>
+        <button class="tpl-btn" data-bay-tpl="drawer2">5. 双抽款<small>上挂杆+下悬空双抽</small></button>
+        <button class="tpl-btn" data-bay-tpl="doubleShelf">6. 双层板款<small>上挂杆+下两层层板</small></button>
+        <button class="tpl-btn" data-bay-tpl="fourShelves">7. 四层板款<small>无挂衣·均分4层(底距10cm)</small></button>
+        <button class="tpl-btn" data-bay-tpl="basketStyle">8. 拉篮款<small>上挂杆+金属拉篮(距地50cm)</small></button>
+      </div>
+
+      <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #CBD5E1;font-size:12px;font-weight:700;color:#334155;">
+        可修改款（手动加减配件 / 拖动改高度）：
+      </div>
+      <div class="add-grid" style="margin-top:6px;">
+        <button class="add-item-btn" data-add="shelf">
+          <strong>＋ 加中层板</strong>
+          <span>自动带：中层板托 1 套</span>
+        </button>
+        <button class="add-item-btn" data-add="rod">
+          <strong>＋ 加挂衣杆</strong>
+          <span>自动带：底座 1 套（1米）</span>
+        </button>
+        <button class="add-item-btn" data-add="drawer1">
+          <strong>＋ 加悬空单抽</strong>
+          <span>¥260 + 抽屉托 ¥90</span>
+        </button>
+        <button class="add-item-btn" data-add="drawer2">
+          <strong>＋ 加悬空双抽</strong>
+          <span>¥500 + 抽屉托 ¥90</span>
+        </button>
+        <button class="add-item-btn" data-add="basket" style="grid-column: span 2;">
+          <strong>＋ 加金属拉篮（网篮）</strong>
+          <span>¥350 + 拉篮托架 ¥90（1套拉篮自动联动1套托架）</span>
+        </button>
+      </div>
+
+      <div class="item-list" id="bayItemList"></div>
+    </section>
+
+    <!-- 3. 报价项与显示选项 -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="num">3</span>计价与出图开关</div>
+      </div>
+      <div class="check-row">
+        <label><input type="checkbox" id="chkUChannel" checked> 计入 U 型槽（按总宽米数）</label>
+        <span id="lblUChannelVal" style="font-size:12px;color:#64748B;">1.40 米</span>
+      </div>
+      <div class="check-row">
+        <label><input type="checkbox" id="chkHardware" checked> 计入五金辅料（按组）</label>
+        <span id="lblHardwareVal" style="font-size:12px;color:#64748B;">¥100</span>
+      </div>
+      <div class="check-row">
+        <label><input type="checkbox" id="chkShipping" checked> 计入运费（按组）</label>
+        <span id="lblShippingVal" style="font-size:12px;color:#64748B;">¥100</span>
+      </div>
+      <div class="check-row">
+        <label><input type="checkbox" id="chkInstall" checked> 计入安装费（按组）</label>
+        <span id="lblInstallVal" style="font-size:12px;color:#64748B;">¥140</span>
+      </div>
+      <div class="grid-2" style="margin-top:8px;">
+        <div class="field">
+          <label>整单优惠 / 抹零 (元)</label>
+          <input type="number" id="inpDiscount" min="0" step="10" value="0">
+        </div>
+        <div class="field">
+          <label>报价单防比价模式</label>
+          <select id="selQuoteMode">
+            <option value="detail">明细模式（显示各项单价）</option>
+            <option value="bundle">打包防比价（隐藏单价）</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" style="margin-top:8px;">
+        <label>层板与抽屉板材配色</label>
+        <select id="selWoodColor">
+          <option value="oak" selected>浅暖原木色（默认 · 清爽百搭）</option>
+          <option value="walnut">深胡桃木纹（展厅深色质感）</option>
+          <option value="white">哑光暖白（极简纯白）</option>
+        </select>
+      </div>
+      <div style="margin-top:8px;padding-top:8px;border-top:1px solid #E2E8F0;">
+        <div class="check-row">
+          <label><input type="checkbox" id="chkBrand" checked> 显示「铝小匠金属衣柜」品牌抬头</label>
+        </div>
+        <div class="check-row">
+          <label><input type="checkbox" id="chkShowClothes" checked> 图纸内显示衣服 / 收纳箱示意</label>
+        </div>
+        <div class="check-row">
+          <label><input type="checkbox" id="chkPriceOnDrawing"> 格局图纸右上角同步显示总价</label>
+        </div>
+      </div>
+    </section>
+  </aside>
+
+  <!-- 右侧预览区 -->
+  <section class="main-stage">
+    <div class="stage-bar">
+      <div class="view-tabs">
+        <button class="view-tab active" data-view="drawing">📐 参考格局图纸</button>
+        <button class="view-tab" data-view="quote">🧾 客户报价单（自动拆单）</button>
+      </div>
+      <div class="stage-tools">
+        <span id="quickBomText" style="font-size:12.5px;color:#475569;font-weight:600;"></span>
+      </div>
+    </div>
+
+    <div class="canvas-wrap" id="paneDrawing">
+      <div class="svg-frame" id="drawingContainer">
+        <div class="js-blocked-tip">
+          <strong>⚠️ 当前预览环境拦截了网页脚本，图纸暂时无法生成</strong>
+          <div>如果你是在 <b>微信里直接点开文件</b> 或 <b>苹果「文件」预览</b>，系统会禁掉交互功能导致空白。<br>请改用电脑浏览器打开，或用手机独立浏览器 / 网页链接打开即可正常画图！</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="canvas-wrap" id="paneQuote" style="display:none;">
+      <div class="quote-preview-wrap">
+        <div class="quote-scope-bar" id="quoteScopeBar" style="display:none;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span style="font-size:12.5px;font-weight:700;color:#334155;">报价单范围：</span>
+            <button class="btn btn-soft btn-xs" id="btnScopeAll">全屋汇总总报价</button>
+            <button class="btn btn-light btn-xs" id="btnScopeSingle">仅当前房间</button>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#475569;cursor:pointer;">
+            <input type="checkbox" id="chkConfirmedOnly" style="accent-color:#1D4ED8;"> 只汇总「已确认」房间
+          </label>
+        </div>
+        <div class="svg-frame" id="quoteContainer">
+          <div class="js-blocked-tip">
+            <strong>⚠️ 报价单需要浏览器运行脚本才能自动计算</strong>
+            <div>请勿在微信文件预览中直接打开，请使用浏览器打开本工具。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-tip">
+      <span>💡 提示：直接点击图纸中的任意一组，左侧会自动切换到该组进行微调；所有价格改动保存在本机浏览器。</span>
+      <span>支持离线使用 · 导出 PNG 为 2 倍超清画质，微信发送不模糊</span>
+    </div>
+  </section>
+</main>
+
+<!-- 单价设置弹窗 -->
+<div class="modal-mask" id="priceModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>⚙ 日式银灰款 · 零售单价设置（元）</h3>
+      <button class="btn btn-light btn-sm" id="btnClosePrices">关闭</button>
+    </div>
+    <div class="modal-body" id="priceFieldsWrap"></div>
+    <div class="modal-foot">
+      <button class="btn btn-danger-soft btn-sm" id="btnResetPrices">恢复默认零售价</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-light btn-sm" id="btnCancelPrices">取消</button>
+        <button class="btn btn-primary btn-sm" id="btnSavePrices">保存并重新算价</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 手机端长按保存高清图弹窗 -->
+<div class="modal-mask mobile-img-modal" id="imgPreviewModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="imgPreviewTitle">高清成品图（长按图片直接存相册 / 发微信）</h3>
+      <button class="btn btn-light btn-sm" id="btnCloseImgPreview">关闭</button>
+    </div>
+    <div class="mobile-img-body">
+      <div style="font-size:12.5px;color:#1D4ED8;font-weight:700;margin-bottom:8px;">👆 手机请直接长按下方图片 → 选择「存储到相册」或「转发给朋友」</div>
+      <img id="imgPreviewEl" alt="高清成品图">
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">已提示</div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'lvxiaojiang_jp_silver_prices_v1';
+
+  const DEFAULT_PRICES = {
+    post2000: 150,
+    post2200: 170,
+    post2400: 200,
+    wallFix: 18,
+    footCap: 20,
+    shelf: 100,
+    topBracket: 70,
+    midBracket: 70,
+    rodPerMeter: 28,
+    rodBase: 50,
+    uChannelPerMeter: 50,
+    drawer1: 260,
+    drawer2: 500,
+    basket: 350,
+    drawerBracket: 90,
+    hardwarePerGroup: 50,
+    shippingPerGroup: 50,
+    installPerGroup: 70
+  };
+
+  const PRICE_META = [
+    { key: 'post2000', label: '银灰立柱 2.0 米（元/根）' },
+    { key: 'post2200', label: '银灰立柱 2.2 米（元/根）' },
+    { key: 'post2400', label: '银灰立柱 2.4 米（元/根）' },
+    { key: 'wallFix', label: '墙固定（元/套 · 按组配）' },
+    { key: 'footCap', label: '调节脚+顶面面盖（元/套 · 按立柱配）' },
+    { key: 'shelf', label: '饰面层板（元/块）' },
+    { key: 'topBracket', label: '上层顶板托（元/套）' },
+    { key: 'midBracket', label: '中层板托（元/套）' },
+    { key: 'rodPerMeter', label: '挂衣杆（元/米 · 1根按1米）' },
+    { key: 'rodBase', label: '挂衣杆底座（元/套）' },
+    { key: 'uChannelPerMeter', label: 'U 型槽（元/米 · 按总宽算）' },
+    { key: 'drawer1', label: '悬空单层抽屉（元/个）' },
+    { key: 'drawer2', label: '悬空双层抽屉（元/个）' },
+    { key: 'basket', label: '金属拉篮（元/套）' },
+    { key: 'drawerBracket', label: '拉篮 / 抽屉托架（元/套 · 自动联动）' },
+    { key: 'hardwarePerGroup', label: '五金辅料（元/组）' },
+    { key: 'shippingPerGroup', label: '运费（元/组）' },
+    { key: 'installPerGroup', label: '安装费（元/组）' }
+  ];
+
+  function loadPrices() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (saved && typeof saved === 'object') {
+        return Object.assign({}, DEFAULT_PRICES, saved);
+      }
+    } catch (e) {}
+    return Object.assign({}, DEFAULT_PRICES);
+  }
+
+  let uidSeq = 1;
+  const nextId = () => 'it_' + (uidSeq++);
+
+  const BAY_TPL_NAMES = {
+    basic: '1.基础款',
+    singleRod: '2.单挂衣杆款',
+    shelfBasic: '3.层板款',
+    drawer1: '4.单抽款',
+    drawer2: '5.双抽款',
+    doubleShelf: '6.双层板款',
+    fourShelves: '7.四层板款',
+    basketStyle: '8.拉篮款',
+    custom: '可修改款'
+  };
+
+  function buildItemsForTpl(tpl, postH) {
+    const midY = Math.round(postH * 0.5 / 50) * 50;
+    const topRodY = postH - 90;
+    if (tpl === 'basic') {
+      return [
+        { id: nextId(), type: 'rod', y: topRodY },
+        { id: nextId(), type: 'rod', y: midY }
+      ];
+    }
+    if (tpl === 'singleRod') {
+      return [{ id: nextId(), type: 'rod', y: topRodY }];
+    }
+    if (tpl === 'shelfBasic') {
+      return [
+        { id: nextId(), type: 'rod', y: topRodY },
+        { id: nextId(), type: 'shelf', y: midY },
+        { id: nextId(), type: 'rod', y: midY - 90 }
+      ];
+    }
+    if (tpl === 'drawer1') {
+      return [
+        { id: nextId(), type: 'rod', y: topRodY },
+        { id: nextId(), type: 'drawer1', y: 300 }
+      ];
+    }
+    if (tpl === 'drawer2') {
+      return [
+        { id: nextId(), type: 'rod', y: topRodY },
+        { id: nextId(), type: 'drawer2', y: 300 }
+      ];
+    }
+    if (tpl === 'doubleShelf') {
+      return [
+        { id: nextId(), type: 'rod', y: topRodY },
+        { id: nextId(), type: 'shelf', y: 760 },
+        { id: nextId(), type: 'shelf', y: 380 }
+      ];
+    }
+    if (tpl === 'fourShelves') {
+      // 无挂衣区，最下层距地 100mm（10公分），与顶层板之间均分 4 格
+      const bottomY = 100;
+      const step = (postH - bottomY) / 4;
+      return [
+        { id: nextId(), type: 'shelf', y: Math.round(bottomY + step * 3) },
+        { id: nextId(), type: 'shelf', y: Math.round(bottomY + step * 2) },
+        { id: nextId(), type: 'shelf', y: Math.round(bottomY + step) },
+        { id: nextId(), type: 'shelf', y: bottomY }
+      ];
+    }
+    if (tpl === 'basketStyle') {
+      // 上排挂衣杆 + 下方金属拉篮（距地 500mm = 50公分）
+      return [
+        { id: nextId(), type: 'rod', y: topRodY },
+        { id: nextId(), type: 'basket', y: 500 }
+      ];
+    }
+    return [];
+  }
+
+  const POST_WIDTH_MM = 26; // 单根立柱实际宽度 26mm
+
+  function calcEqualBaySpacing(totalW, groupCount) {
+    const postsW = (groupCount + 1) * POST_WIDTH_MM;
+    const avail = Math.max(groupCount * 300, totalW - postsW);
+    return Math.floor(avail / groupCount);
+  }
+
+  function calcCabinetUsedWidth(bays) {
+    const postsW = (bays.length + 1) * POST_WIDTH_MM;
+    return postsW + bays.reduce((s, b) => s + b.width, 0);
+  }
+
+  function makeBasicBays(totalW, groupCount, postH, withDrawer) {
+    // 每一组宽度 = 立柱与立柱之间的内空净距，保持各组完全一致！
+    const equalGap = calcEqualBaySpacing(totalW, groupCount);
+    return Array.from({ length: groupCount }, (_, idx) => {
+      const isLast = idx === groupCount - 1;
+      let tpl = 'basic';
+      if (isLast && groupCount > 1) {
+        tpl = withDrawer ? 'drawer2' : 'singleRod';
+      } else if (groupCount === 1 && withDrawer) {
+        tpl = 'drawer2';
+      }
+      return { width: equalGap, hasTopShelf: true, tpl, items: buildItemsForTpl(tpl, postH) };
+    });
+  }
+
+  const ROOM_PRESET_NAMES = ['主卧', '次卧', '儿童房', '书房', '衣帽间', '玄关 / 储物间'];
+  let roomSeq = 1;
+  function createRoomConfig(name) {
+    return {
+      id: 'rm_' + (roomSeq++),
+      room: name || '主卧',
+      confirmed: false,
+      totalWidth: 1600,
+      roomHeight: 2600,
+      depth: 600,
+      postHeight: 2000,
+      hasLeftWall: true,
+      hasRightWall: true,
+      bays: makeBasicBays(1600, 2, 2000, false),
+      activeBay: 0,
+      includeUChannel: true,
+      includeHardware: true,
+      includeShipping: true,
+      includeInstall: true
+    };
+  }
+
+  const firstRoom = createRoomConfig('主卧');
+  const state = {
+    customer: '',
+    rooms: [firstRoom],
+    activeRoomIdx: 0,
+    quoteScope: 'all',
+    confirmedOnly: false,
+    // 当前正在编辑的房间快捷字段（实时双向同步至 state.rooms[activeRoomIdx]）
+    room: firstRoom.room,
+    confirmed: firstRoom.confirmed,
+    totalWidth: firstRoom.totalWidth,
+    roomHeight: firstRoom.roomHeight,
+    depth: firstRoom.depth,
+    postHeight: firstRoom.postHeight,
+    hasLeftWall: firstRoom.hasLeftWall,
+    hasRightWall: firstRoom.hasRightWall,
+    bays: firstRoom.bays,
+    activeBay: firstRoom.activeBay,
+    includeUChannel: firstRoom.includeUChannel,
+    includeHardware: firstRoom.includeHardware,
+    includeShipping: firstRoom.includeShipping,
+    includeInstall: firstRoom.includeInstall,
+    discount: 0,
+    quoteMode: 'detail',
+    woodColor: 'oak',
+    showBrand: true,
+    showClothes: true,
+    showPriceOnDrawing: false,
+    activeView: 'drawing',
+    prices: loadPrices()
+  };
+
+  function syncActiveRoomToList() {
+    const r = state.rooms[state.activeRoomIdx];
+    if (!r) return;
+    r.room = state.room;
+    r.confirmed = state.confirmed;
+    r.totalWidth = state.totalWidth;
+    r.roomHeight = state.roomHeight;
+    r.depth = state.depth;
+    r.postHeight = state.postHeight;
+    r.hasLeftWall = state.hasLeftWall;
+    r.hasRightWall = state.hasRightWall;
+    r.bays = state.bays;
+    r.activeBay = state.activeBay;
+    r.includeUChannel = state.includeUChannel;
+    r.includeHardware = state.includeHardware;
+    r.includeShipping = state.includeShipping;
+    r.includeInstall = state.includeInstall;
+  }
+
+  function loadRoomIntoEditor(idx) {
+    syncActiveRoomToList();
+    state.activeRoomIdx = Math.max(0, Math.min(state.rooms.length - 1, idx));
+    const r = state.rooms[state.activeRoomIdx];
+    state.room = r.room;
+    state.confirmed = r.confirmed;
+    state.totalWidth = r.totalWidth;
+    state.roomHeight = r.roomHeight;
+    state.depth = r.depth;
+    state.postHeight = r.postHeight;
+    state.hasLeftWall = r.hasLeftWall;
+    state.hasRightWall = r.hasRightWall;
+    state.bays = r.bays;
+    state.activeBay = Math.min(r.activeBay || 0, r.bays.length - 1);
+    state.includeUChannel = r.includeUChannel;
+    state.includeHardware = r.includeHardware;
+    state.includeShipping = r.includeShipping;
+    state.includeInstall = r.includeInstall;
+
+    // 同步左侧输入框状态
+    document.getElementById('selRoom').value = state.room;
+    document.getElementById('inpWidth').value = state.totalWidth;
+    document.getElementById('inpHeight').value = state.roomHeight;
+    document.getElementById('inpDepth').value = state.depth;
+    document.getElementById('chkLeftWall').checked = state.hasLeftWall;
+    document.getElementById('chkRightWall').checked = state.hasRightWall;
+    document.getElementById('chkUChannel').checked = state.includeUChannel;
+    document.getElementById('chkHardware').checked = state.includeHardware;
+    document.getElementById('chkShipping').checked = state.includeShipping;
+    document.getElementById('chkInstall').checked = state.includeInstall;
+    syncPostHeightButtons();
+  }
+
+  // 工具函数
+  function esc(str) {
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function fmtMoney(n) {
+    const rounded = Math.round(n * 100) / 100;
+    return Number.isInteger(rounded) ? rounded.toLocaleString('zh-CN') : rounded.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function fmtMeter(mm) {
+    return (mm / 1000).toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1');
+  }
+  function todayStr() {
+    const d = new Date();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${d.getFullYear()}-${m}-${day}`;
+  }
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  // 核心拆单与算价引擎（支持任意单个房间对象，以及多房间全屋汇总！）
+  function computeRoomBOM(cfg, applyDiscount) {
+    const p = state.prices;
+    const groups = cfg.bays.length;
+    const posts = groups + 1;
+    const postPrice = cfg.postHeight === 2000 ? p.post2000 : (cfg.postHeight === 2200 ? p.post2200 : p.post2400);
+    const postLabel = `银灰冲孔立柱（${fmtMeter(cfg.postHeight)}米）`;
+
+    let topShelves = 0;
+    let midShelves = 0;
+    let rods = 0;
+    let drawer1 = 0;
+    let drawer2 = 0;
+    let baskets = 0;
+
+    cfg.bays.forEach(bay => {
+      if (bay.hasTopShelf) topShelves += 1;
+      bay.items.forEach(it => {
+        if (it.type === 'shelf') midShelves += 1;
+        else if (it.type === 'rod') rods += 1;
+        else if (it.type === 'drawer1') drawer1 += 1;
+        else if (it.type === 'drawer2') drawer2 += 1;
+        else if (it.type === 'basket') baskets += 1;
+      });
+    });
+
+    const drawerBrackets = drawer1 + drawer2 + baskets;
+    const uMeters = Math.round((cfg.totalWidth / 1000) * 100) / 100;
+
+    const rows = [];
+    function pushRow(cat, name, qty, unit, unitPrice, note) {
+      if (qty <= 0) return;
+      const subtotal = Math.round(qty * unitPrice * 100) / 100;
+      rows.push({ cat, name, qty, unit, unitPrice, subtotal, note });
+    }
+
+    pushRow('骨架立柱', postLabel, posts, '根', postPrice, `${groups}组标配${posts}根，居中落地承重`);
+    pushRow('基础配件', '调节脚 + 顶面面盖', posts, '套', p.footCap, `按立柱配，每根立柱 1 套`);
+    pushRow('基础配件', '墙固定（防晃连接件）', groups, '套', p.wallFix, '按组配，每组 1 套');
+
+    if (topShelves > 0) {
+      pushRow('顶板系统', '顶层饰面层板', topShelves, '块', p.shelf, '每组顶层封板');
+      pushRow('顶板系统', '上层顶板托', topShelves, '套', p.topBracket, '联动顶层板 1:1 配套');
+    }
+    if (midShelves > 0) {
+      pushRow('中层板', '中层饰面层板', midShelves, '块', p.shelf, '隔层 / 叠放层板');
+      pushRow('中层板', '中层板托', midShelves, '套', p.midBracket, '联动中层板 1:1 配套');
+    }
+    if (rods > 0) {
+      pushRow('挂衣系统', '金属挂衣杆', rods, '米', p.rodPerMeter, `共 ${rods} 根（每根按 1 米计）`);
+      pushRow('挂衣系统', '挂衣杆底座', rods, '套', p.rodBase, '联动挂衣杆 1:1 配套');
+    }
+    if (cfg.includeUChannel) {
+      pushRow('背墙配件', 'U 型槽（可装灯带）', uMeters, '米', p.uChannelPerMeter, `按柜体总宽 ${uMeters} 米计`);
+    }
+    if (drawer1 > 0) {
+      pushRow('抽屉拉篮', '悬空单层抽屉（无拉手）', drawer1, '个', p.drawer1, '无拉手纯平悬空单抽');
+    }
+    if (drawer2 > 0) {
+      pushRow('抽屉拉篮', '悬空双层抽屉（无拉手）', drawer2, '个', p.drawer2, '无拉手纯平悬空双抽');
+    }
+    if (baskets > 0) {
+      pushRow('抽屉拉篮', '金属拉篮（网篮）', baskets, '套', p.basket, '抽拉式透气金属网篮');
+    }
+    if (drawerBrackets > 0) {
+      pushRow('抽屉拉篮', '拉篮 / 抽屉托架', drawerBrackets, '套', p.drawerBracket, '单/双抽及拉篮各配 1 套');
+    }
+
+    const materialSubtotal = Math.round(rows.reduce((s, r) => s + r.subtotal, 0) * 100) / 100;
+
+    const serviceRows = [];
+    function pushService(name, qty, unit, unitPrice, note) {
+      const subtotal = Math.round(qty * unitPrice * 100) / 100;
+      serviceRows.push({ cat: '服务配套', name, qty, unit, unitPrice, subtotal, note });
+    }
+    if (cfg.includeHardware) pushService('五金辅料', groups, '组', p.hardwarePerGroup, '膨胀丝、M8螺丝等按组计');
+    if (cfg.includeShipping) pushService('运费', groups, '组', p.shippingPerGroup, '配送运输费按组计');
+    if (cfg.includeInstall) pushService('安装费', groups, '组', p.installPerGroup, '上门专业安装按组计');
+
+    const serviceSubtotal = Math.round(serviceRows.reduce((s, r) => s + r.subtotal, 0) * 100) / 100;
+    const rawTotal = Math.round((materialSubtotal + serviceSubtotal) * 100) / 100;
+    const discount = applyDiscount ? Math.max(0, Number(state.discount) || 0) : 0;
+    const finalTotal = Math.max(0, Math.round((rawTotal - discount) * 100) / 100);
+
+    return {
+      groups, posts, topShelves, midShelves, rods, drawer1, drawer2, baskets, drawerBrackets, uMeters,
+      rows, serviceRows, allRows: rows.concat(serviceRows),
+      materialSubtotal, serviceSubtotal, rawTotal, discount, finalTotal
+    };
+  }
+
+  function computeBOM() {
+    syncActiveRoomToList();
+    return computeRoomBOM(state, true);
+  }
+
+  function summarizeRoomBays(cfg) {
+    const names = cfg.bays.map(b => (BAY_TPL_NAMES[b.tpl || 'custom'] || '自定义').replace(/^\d+\./, ''));
+    return names.join(' + ');
+  }
+
+  function computeCombinedBOM() {
+    syncActiveRoomToList();
+    let targetRooms = state.rooms;
+    if (state.confirmedOnly) {
+      const confirmed = state.rooms.filter(r => r.confirmed);
+      if (confirmed.length > 0) targetRooms = confirmed;
+    }
+
+    const roomSummaries = targetRooms.map(r => {
+      const bom = computeRoomBOM(r, false);
+      return { cfg: r, bom, layoutDesc: summarizeRoomBays(r) };
+    });
+
+    // 合并所有房间的同类材料行和服务行
+    const matMap = new Map();
+    const svcMap = new Map();
+    let totalGroups = 0;
+    let totalPosts = 0;
+
+    roomSummaries.forEach(({ bom }) => {
+      totalGroups += bom.groups;
+      totalPosts += bom.posts;
+      bom.rows.forEach(r => {
+        const key = `${r.name}|${r.unit}|${r.unitPrice}`;
+        if (!matMap.has(key)) {
+          matMap.set(key, Object.assign({}, r, { note: '全屋多房间合并汇总' }));
+        } else {
+          const ex = matMap.get(key);
+          ex.qty = Math.round((ex.qty + r.qty) * 100) / 100;
+          ex.subtotal = Math.round((ex.subtotal + r.subtotal) * 100) / 100;
+        }
+      });
+      bom.serviceRows.forEach(r => {
+        const key = `${r.name}|${r.unit}|${r.unitPrice}`;
+        if (!svcMap.has(key)) {
+          svcMap.set(key, Object.assign({}, r, { note: `全屋共 ${totalGroups} 组按组计` }));
+        } else {
+          const ex = svcMap.get(key);
+          ex.qty = Math.round((ex.qty + r.qty) * 100) / 100;
+          ex.subtotal = Math.round((ex.subtotal + r.subtotal) * 100) / 100;
+          ex.note = `全屋合计 ${ex.qty} 组按组计`;
+        }
+      });
+    });
+
+    const rows = Array.from(matMap.values());
+    const serviceRows = Array.from(svcMap.values());
+    const materialSubtotal = Math.round(rows.reduce((s, r) => s + r.subtotal, 0) * 100) / 100;
+    const serviceSubtotal = Math.round(serviceRows.reduce((s, r) => s + r.subtotal, 0) * 100) / 100;
+    const rawTotal = Math.round((materialSubtotal + serviceSubtotal) * 100) / 100;
+    const discount = Math.max(0, Number(state.discount) || 0);
+    const finalTotal = Math.max(0, Math.round((rawTotal - discount) * 100) / 100);
+
+    return {
+      isMulti: roomSummaries.length > 1,
+      roomSummaries,
+      groups: totalGroups,
+      posts: totalPosts,
+      rows,
+      serviceRows,
+      allRows: rows.concat(serviceRows),
+      materialSubtotal,
+      serviceSubtotal,
+      rawTotal,
+      discount,
+      finalTotal
+    };
+  }
+
+  // 生成正面格局图纸 SVG (1600 x 1080)
+  function buildDrawingSVG(bom) {
+    const W = state.totalWidth;
+    const H = Math.max(state.roomHeight, state.postHeight);
+    const PH = state.postHeight;
+    const topGap = Math.max(0, H - PH);
+    const postsCount = state.bays.length + 1;
+    const usedCabinetW = calcCabinetUsedWidth(state.bays);
+    const drawSpanMM = Math.max(W, usedCabinetW, 600);
+
+    // 严格按真实几何比例缩放：每根立柱 26mm + 每组柱间净距
+    const maxDrawW = 630;
+    const maxDrawH = 665;
+    const scale = Math.min(maxDrawW / drawSpanMM, maxDrawH / Math.max(H, 2000));
+    const drawW = usedCabinetW * scale;
+    const drawH = H * scale;
+
+    const areaCenterX = 528;
+    const x0 = Math.round(areaCenterX - drawW / 2);
+    const x1 = Math.round(x0 + drawW);
+    const yBottom = 928;
+    const yTop = Math.round(yBottom - drawH);
+    const yPostTop = Math.round(yBottom - PH * scale);
+
+    // 单根立柱严格对应 26mm 视觉宽（保证高清晰最小 5px）
+    const postW = Math.max(5, Math.round(POST_WIDTH_MM * scale));
+    const shelfH = Math.max(7, Math.min(10, Math.round(28 * scale)));
+    const rodH = Math.max(4, Math.min(6, Math.round(18 * scale)));
+
+    const yMM = (mm) => Math.round(yBottom - mm * scale);
+
+    // 严格按「立柱(26) + 组1净距 + 立柱(26) + 组2净距 + ... + 立柱(26)」排布真实坐标
+    const postLefts = [];
+    const bayRects = [];
+    let curMM = 0;
+    for (let i = 0; i < state.bays.length; i++) {
+      const pLeft = x0 + Math.round(curMM * scale);
+      postLefts.push(pLeft);
+      curMM += POST_WIDTH_MM;
+      const innerL = pLeft + postW;
+      const nextPostLeft = x0 + Math.round((curMM + state.bays[i].width) * scale);
+      bayRects.push({
+        idx: i,
+        innerX: innerL,
+        innerR: nextPostLeft,
+        innerW: Math.max(20, nextPostLeft - innerL),
+        bay: state.bays[i]
+      });
+      curMM += state.bays[i].width;
+    }
+    postLefts.push(x0 + Math.round(curMM * scale));
+    const actualX1 = postLefts[postLefts.length - 1] + postW;
+    const realDrawW = actualX1 - x0;
+
+    const WOOD_PALETTES = {
+      oak: {
+        name: '浅暖原木色',
+        shelfTop: '#F6F0E6', shelfMid: '#E8DEC8', shelfBot: '#D2C2A6', shelfStroke: '#8C7A63',
+        drawerTop: '#F6F0E6', drawerFace: '#ECE2CF', drawerDark: '#DFD1B8', drawerSeam: '#8C7A63', drawerText: '#4A3B2C'
+      },
+      walnut: {
+        name: '深胡桃木纹',
+        shelfTop: '#7B5B4A', shelfMid: '#684B3C', shelfBot: '#4E3629', shelfStroke: '#3F2B21',
+        drawerTop: '#7A5B4B', drawerFace: '#684C3D', drawerDark: '#4D362A', drawerSeam: '#342219', drawerText: '#F8EFE8'
+      },
+      white: {
+        name: '哑光暖白',
+        shelfTop: '#FFFFFF', shelfMid: '#F5F4F0', shelfBot: '#E2E0D8', shelfStroke: '#94A3B8',
+        drawerTop: '#FFFFFF', drawerFace: '#F6F5F1', drawerDark: '#E5E3DB', drawerSeam: '#94A3B8', drawerText: '#334155'
+      }
+    };
+    const wood = WOOD_PALETTES[state.woodColor] || WOOD_PALETTES.oak;
+
+    // 标题文案
+    const custPrefix = state.customer.trim() ? `${state.customer.trim()} · ` : '';
+    const titleText = `${custPrefix}日式银灰款 ${fmtMeter(PH)}米立柱 · ${bom.groups}组格局方案图`;
+    const subText = `${state.room}空间：宽 ${W} × 深 ${state.depth} × 高 ${H} mm（${fmtMeter(W)}米 × ${Math.round(state.depth/10)}厘米 × ${fmtMeter(H)}米） ｜ 氧化银灰立柱 × ${bom.posts} 根 + ${wood.name}`;
+
+    let svg = `<svg id="drawingSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1080" width="1600" height="1080">
+  <defs>
+    <pattern id="wallHatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#E2E8F0"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#94A3B8" stroke-width="1.5"/>
+    </pattern>
+    <pattern id="floorHatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect width="12" height="12" fill="#E2E8F0"/>
+      <line x1="0" y1="0" x2="0" y2="12" stroke="#94A3B8" stroke-width="1.5"/>
+    </pattern>
+    <pattern id="basketMesh" width="8" height="8" patternUnits="userSpaceOnUse">
+      <path d="M 8 0 L 0 0 0 8" fill="none" stroke="#94A3B8" stroke-width="0.9"/>
+    </pattern>
+    <linearGradient id="aluGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#94A3B8"/>
+      <stop offset="38%" stop-color="#E2E8F0"/>
+      <stop offset="70%" stop-color="#CBD5E1"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <linearGradient id="shelfGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="${wood.shelfTop}"/>
+      <stop offset="55%" stop-color="${wood.shelfMid}"/>
+      <stop offset="100%" stop-color="${wood.shelfBot}"/>
+    </linearGradient>
+    <linearGradient id="drawerGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="${wood.drawerFace}"/>
+      <stop offset="100%" stop-color="${wood.drawerDark}"/>
+    </linearGradient>
+    <linearGradient id="rodGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E2E8F0"/>
+      <stop offset="50%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <marker id="arrowDark" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#334155"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#1D4ED8"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1600" height="1080" fill="#FFFFFF"/>
+  <rect x="20" y="20" width="1560" height="1040" fill="none" stroke="#1E293B" stroke-width="2"/>
+  <rect x="25" y="25" width="1550" height="1030" fill="none" stroke="#94A3B8" stroke-width="0.8"/>
+
+  <!-- 顶部标题栏 -->
+  <rect x="25" y="25" width="1550" height="78" fill="#F8FAFC"/>
+  <line x1="25" y1="103" x2="1575" y2="103" stroke="#1E293B" stroke-width="1.4"/>
+  <rect x="44" y="43" width="6" height="42" rx="3" fill="#1D4ED8"/>
+  <text x="62" y="64" font-size="24" font-weight="700" fill="#0F172A">${esc(titleText)}</text>
+  <text x="62" y="88" font-size="13.5" fill="#475569">${esc(subText)}</text>`;
+
+    // 右上角徽章
+    if (state.showPriceOnDrawing) {
+      svg += `
+  <rect x="1186" y="42" width="176" height="42" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+  <text x="1274" y="68" font-size="16" font-weight="800" fill="#1D4ED8" text-anchor="middle">参考总价 ¥${fmtMoney(bom.finalTotal)}</text>`;
+    } else {
+      svg += `
+  <rect x="1220" y="42" width="142" height="42" rx="6" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2"/>
+  <text x="1291" y="68" font-size="14.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">日式银灰 ${bom.groups} 组款</text>`;
+    }
+    if (state.showBrand) {
+      svg += `
+  <rect x="1376" y="42" width="176" height="42" rx="6" fill="#0F172A"/>
+  <text x="1464" y="68" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="middle" letter-spacing="1">铝小匠金属衣柜</text>`;
+    }
+
+    svg += `
+  <line x1="1050" y1="103" x2="1050" y2="1002" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="48" y="132" font-size="16" font-weight="700" fill="#0F172A">一、正面参考格局图（单位：mm）</text>
+  <text x="306" y="132" font-size="12.5" fill="#64748B">全金属冲孔立柱 · 层板与挂衣杆高度后期可自由微调</text>
+
+  <!-- 内腔背景 -->
+  <rect x="${x0}" y="${yTop}" width="${realDrawW}" height="${drawH}" fill="#FCFDFE"/>`;
+
+    if (topGap > 0) {
+      svg += `<rect x="${x0}" y="${yTop}" width="${realDrawW}" height="${yPostTop - yTop}" fill="#F8FAFC"/>`;
+    }
+
+    // 墙体、吊顶、地面（分别受 左边有/无墙、右边有/无墙 控制）
+    const wallT = 18;
+    const leftWallT = state.hasLeftWall ? wallT : 0;
+    const rightWallT = state.hasRightWall ? wallT : 0;
+    const ceilX0 = state.hasLeftWall ? (x0 - wallT) : (x0 - 22);
+    const ceilX1 = state.hasRightWall ? (actualX1 + wallT) : (actualX1 + 22);
+    svg += `
+  <rect x="${ceilX0}" y="${yTop - wallT}" width="${ceilX1 - ceilX0}" height="${wallT}" fill="url(#wallHatch)" stroke="#334155" stroke-width="1.3"/>`;
+    if (state.hasLeftWall) {
+      svg += `
+  <rect x="${x0 - wallT}" y="${yTop}" width="${wallT}" height="${drawH}" fill="url(#wallHatch)" stroke="#334155" stroke-width="1.3"/>`;
+    } else {
+      svg += `
+  <line x1="${x0}" y1="${yTop}" x2="${x0}" y2="${yBottom}" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4 4"/>`;
+    }
+    if (state.hasRightWall) {
+      svg += `
+  <rect x="${actualX1}" y="${yTop}" width="${wallT}" height="${drawH}" fill="url(#wallHatch)" stroke="#334155" stroke-width="1.3"/>`;
+    } else {
+      svg += `
+  <line x1="${actualX1}" y1="${yTop}" x2="${actualX1}" y2="${yBottom}" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4 4"/>`;
+    }
+    svg += `
+  <rect x="${x0 - 34}" y="${yBottom}" width="${realDrawW + 68}" height="20" fill="url(#floorHatch)" stroke="#334155" stroke-width="1.5"/>
+  <rect x="${Math.round(areaCenterX - 78)}" y="${yTop - wallT + 1}" width="156" height="16" rx="3" fill="#FFFFFF" fill-opacity="0.93"/>
+  <text x="${areaCenterX}" y="${yTop - 5}" font-size="11" font-weight="700" fill="#334155" text-anchor="middle">房间顶面（高 ${H}mm）</text>
+  <rect x="${Math.round(areaCenterX - 62)}" y="${yBottom + 2}" width="124" height="16" rx="3" fill="#FFFFFF" fill-opacity="0.93"/>
+  <text x="${areaCenterX}" y="${yBottom + 14}" font-size="11" font-weight="700" fill="#334155" text-anchor="middle">完工地面（±0.000）</text>`;
+
+    // 顶部留空储物示意
+    if (topGap >= 220) {
+      const boxH = Math.min(Math.round((yPostTop - yTop) * 0.52), 78);
+      if (state.showClothes && boxH >= 28) {
+        bayRects.forEach(br => {
+          const innerL = br.innerX + 8;
+          const innerW = Math.max(20, br.innerW - 16);
+          if (innerW > 70) {
+            const w1 = Math.round(innerW * 0.48);
+            const w2 = innerW - w1 - 8;
+            svg += `
+  <rect x="${innerL}" y="${yPostTop - boxH}" width="${w1}" height="${boxH}" rx="5" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.1"/>
+  <rect x="${innerL + w1 + 8}" y="${yPostTop - Math.round(boxH * 0.85)}" width="${w2}" height="${Math.round(boxH * 0.85)}" rx="5" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.1"/>`;
+          } else {
+            svg += `<rect x="${innerL}" y="${yPostTop - boxH}" width="${innerW}" height="${boxH}" rx="5" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.1"/>`;
+          }
+        });
+      }
+      const pillY = yTop + Math.max(10, Math.round((yPostTop - yTop - boxH - 26) / 2));
+      svg += `
+  <rect x="${Math.round(areaCenterX - 118)}" y="${pillY}" width="236" height="24" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="${areaCenterX}" y="${pillY + 16}" font-size="12" font-weight="600" fill="#334155" text-anchor="middle">顶层大通区：被褥 / 收纳箱（高 ${topGap}）</text>`;
+    }
+
+    // 绘制每一组内部（严格在相邻两根 26mm 立柱的内侧净距之间）
+    bayRects.forEach(br => {
+      const isSelected = br.idx === state.activeBay;
+      const innerX = br.innerX;
+      const innerR = br.innerR;
+      const innerW = br.innerW;
+
+      // 选中高亮柔光（仅编辑预览显示，导出 PNG 时自动移除保持素净）
+      if (isSelected) {
+        svg += `<rect class="editor-only" x="${innerX}" y="${yPostTop}" width="${innerW}" height="${yBottom - yPostTop}" fill="#EFF6FF" fill-opacity="0.32"/>`;
+      }
+
+      // 顶层层板
+      if (br.bay.hasTopShelf) {
+        svg += `
+  <rect x="${innerX}" y="${yPostTop}" width="${innerW}" height="${shelfH}" fill="url(#shelfGrad)" stroke="#78716C" stroke-width="1.1"/>`;
+      }
+
+      // 排序本组内部配件（按 y 从高到低）
+      const items = br.bay.items.slice().sort((a, b) => b.y - a.y);
+
+      // 找出所有固体障碍物和下方挂杆高度，合理画挂衣长度不穿透下方挂杆/层板/抽屉/拉篮
+      const blockers = items.map(it => {
+        if (it.type === 'shelf') return it.y;
+        if (it.type === 'rod') return it.y;
+        if (it.type === 'drawer1') return it.y + 200;
+        if (it.type === 'drawer2') return it.y + 400;
+        if (it.type === 'basket') return it.y + 180;
+        return 0;
+      });
+      blockers.push(0);
+
+      // 画衣服底层示意（参考图精致衣架挂钩 + 自然垂坠斜肩剪影）
+      if (state.showClothes) {
+        const rodsInBay = items.filter(it => it.type === 'rod').sort((a, b) => b.y - a.y);
+        rodsInBay.forEach((rod, rodIdx) => {
+          const below = blockers.filter(h => h < rod.y - 60);
+          const floorH = below.length ? Math.max(...below) : 0;
+          const availMM = rod.y - floorH;
+          const isLong = availMM >= 1150;
+          const isLower = rodIdx > 0 || rod.y <= 1150;
+          const clothLenMM = Math.min(availMM - 110, isLong ? 1080 : 660);
+          if (clothLenMM > 180) {
+            const rodMidY = yMM(rod.y) + Math.round(rodH / 2);
+            const hookTopY = rodMidY;
+            const hangerTopY = rodMidY + 8;
+            const shY = hangerTopY + 11;
+            const cH = Math.max(32, Math.round(clothLenMM * scale) - 18);
+            const cnt = Math.max(3, Math.min(5, Math.floor((innerW - 14) / 36)));
+            const gap = Math.max(5, Math.min(9, Math.floor(innerW * 0.04)));
+            const cw = Math.max(20, Math.floor((innerW - 18 - gap * (cnt - 1)) / cnt));
+            const totalRowW = cw * cnt + gap * (cnt - 1);
+            const startX = innerX + Math.round((innerW - totalRowW) / 2);
+            const fills = ['#F4F1EC', '#EAE6DF', '#E8EEF2', '#EFECE6', '#F5F3EE'];
+
+            for (let k = 0; k < cnt; k++) {
+              const gx = startX + k * (cw + gap);
+              const gMid = gx + Math.round(cw / 2);
+              const vary = ((k % 3) - 1) * Math.round(cH * 0.05);
+              const len = Math.max(28, cH + vary);
+              const fill = fills[k % fills.length];
+              // 精致衣架挂钩（直接挂在挂衣杆上）+ 三角撑肩
+              svg += `
+  <path d="M ${gMid} ${hookTopY} C ${gMid} ${hookTopY - 4}, ${gMid + 4} ${hookTopY - 4}, ${gMid + 4} ${hookTopY} L ${gMid} ${hangerTopY}" fill="none" stroke="#94A3B8" stroke-width="1.1"/>
+  <path d="M ${gMid} ${hangerTopY} L ${gx + 2} ${shY} L ${gx + cw - 2} ${shY} Z" fill="none" stroke="#94A3B8" stroke-width="1"/>`;
+              if (isLower && k % 2 === 0) {
+                // 挂裤/折裤样式
+                const pw = Math.max(12, cw - 8);
+                const px = gx + Math.round((cw - pw) / 2);
+                svg += `
+  <rect x="${px}" y="${shY}" width="${pw}" height="${len}" rx="2" fill="${fill}" stroke="#B0A89C" stroke-width="1"/>
+  <line x1="${gMid}" y1="${shY + 8}" x2="${gMid}" y2="${shY + len}" stroke="#C8C1B6" stroke-width="0.8"/>`;
+              } else {
+                // 自然斜肩垂坠上衣 / 长大衣剪影
+                const neck = Math.max(3, Math.round(cw * 0.16));
+                const slv = Math.max(3, Math.round(cw * 0.15));
+                const shDrop = Math.min(18, Math.round(len * 0.18));
+                svg += `
+  <path d="M ${gMid - neck} ${shY - 2} Q ${gMid} ${shY + 3} ${gMid + neck} ${shY - 2} L ${gx + cw - 1} ${shY + 4} L ${gx + cw} ${shY + shDrop} L ${gx + cw - slv} ${shY + shDrop + 2} L ${gx + cw - slv} ${shY + len} L ${gx + slv} ${shY + len} L ${gx + slv} ${shY + shDrop + 2} L ${gx} ${shY + shDrop} L ${gx + 1} ${shY + 4} Z" fill="${fill}" stroke="#B0A89C" stroke-width="1"/>
+  <line x1="${gMid}" y1="${shY + 4}" x2="${gMid}" y2="${shY + len - 2}" stroke="#D4CEC4" stroke-width="0.7" stroke-dasharray="2 2"/>`;
+              }
+            }
+          }
+        });
+      }
+
+      // 画具体配件（中层板 / 挂衣杆 / 抽屉）
+      items.forEach(it => {
+        if (it.type === 'shelf') {
+          const sy = yMM(it.y) - Math.round(shelfH / 2);
+          svg += `
+  <rect x="${innerX}" y="${sy}" width="${innerW}" height="${shelfH}" fill="url(#shelfGrad)" stroke="#78716C" stroke-width="1.1"/>
+  <rect x="${innerX + 4}" y="${sy - 16}" width="64" height="14" rx="3" fill="#FFFFFF" fill-opacity="0.92" stroke="#D6D3D1" stroke-width="0.7"/>
+  <text x="${innerX + 36}" y="${sy - 5}" font-size="9.5" font-weight="600" fill="#78350F" text-anchor="middle">层板 ${it.y}</text>`;
+        } else if (it.type === 'rod') {
+          const ry = yMM(it.y);
+          svg += `
+  <rect x="${innerX}" y="${ry}" width="${innerW}" height="${rodH}" rx="${rodH / 2}" fill="url(#rodGrad)" stroke="#475569" stroke-width="0.7"/>
+  <rect x="${innerX}" y="${ry - 3}" width="6" height="${rodH + 6}" rx="1" fill="#475569"/>
+  <rect x="${innerR - 6}" y="${ry - 3}" width="6" height="${rodH + 6}" rx="1" fill="#475569"/>`;
+        } else if (it.type === 'drawer1' || it.type === 'drawer2') {
+          // 严格参考客户图风格：无拉手纯平木纹悬空抽屉 + 顶面置物台 + 上沿暗缝 + 底部悬空区
+          const dMM = it.type === 'drawer1' ? 200 : 400;
+          const dh = Math.max(30, Math.round(dMM * scale));
+          const dy = yMM(it.y) - dh;
+          const drawerBottomY = dy + dh;
+          const deckH = 5;
+          const midX = Math.round(innerX + innerW / 2);
+
+          // 下方悬空柔影 + 左右拉篮/抽屉托架卡件 + 顶部置物台面
+          svg += `
+  <rect x="${innerX + 6}" y="${drawerBottomY + 2}" width="${Math.max(10, innerW - 12)}" height="5" rx="2.5" fill="#64748B" fill-opacity="0.24"/>
+  <rect x="${innerX}" y="${dy + 4}" width="4" height="${Math.max(14, dh - 8)}" fill="#64748B"/>
+  <rect x="${innerR - 4}" y="${dy + 4}" width="4" height="${Math.max(14, dh - 8)}" fill="#64748B"/>
+  <rect x="${innerX + 3}" y="${dy}" width="${innerW - 6}" height="${deckH}" fill="${wood.drawerTop}" stroke="${wood.shelfStroke}" stroke-width="0.9"/>`;
+
+          if (it.type === 'drawer1') {
+            const pY = dy + deckH;
+            const pH = dh - deckH;
+            svg += `
+  <rect x="${innerX + 3}" y="${pY}" width="${innerW - 6}" height="${pH}" fill="url(#drawerGrad)" stroke="${wood.shelfStroke}" stroke-width="1"/>
+  <rect x="${innerX + 4}" y="${pY}" width="${innerW - 8}" height="4" fill="${wood.drawerSeam}" fill-opacity="0.72"/>
+  <text x="${midX}" y="${pY + Math.round(pH / 2) + 4}" font-size="10.5" font-weight="600" fill="${wood.drawerText}" text-anchor="middle">悬空单抽（无拉手）</text>`;
+          } else {
+            const pY1 = dy + deckH;
+            const eachH = Math.round((dh - deckH) / 2);
+            const pY2 = pY1 + eachH;
+            const pH2 = drawerBottomY - pY2;
+            svg += `
+  <rect x="${innerX + 3}" y="${pY1}" width="${innerW - 6}" height="${eachH}" fill="url(#drawerGrad)" stroke="${wood.shelfStroke}" stroke-width="1"/>
+  <rect x="${innerX + 4}" y="${pY1}" width="${innerW - 8}" height="4" fill="${wood.drawerSeam}" fill-opacity="0.72"/>
+  <text x="${midX}" y="${pY1 + Math.round(eachH / 2) + 4}" font-size="10.5" font-weight="600" fill="${wood.drawerText}" text-anchor="middle">悬空抽屉 ①（无拉手）</text>
+  <rect x="${innerX + 3}" y="${pY2}" width="${innerW - 6}" height="${pH2}" fill="url(#drawerGrad)" stroke="${wood.shelfStroke}" stroke-width="1"/>
+  <rect x="${innerX + 4}" y="${pY2}" width="${innerW - 8}" height="4" fill="${wood.drawerSeam}" fill-opacity="0.72"/>
+  <text x="${midX}" y="${pY2 + Math.round(pH2 / 2) + 4}" font-size="10.5" font-weight="600" fill="${wood.drawerText}" text-anchor="middle">悬空抽屉 ②（无拉手）</text>`;
+          }
+
+          // 底部离地悬空区标注
+          if (it.y >= 100 && (yBottom - drawerBottomY) >= 24) {
+            const midGapY = Math.round((drawerBottomY + yBottom) / 2);
+            svg += `
+  <line x1="${midX}" y1="${drawerBottomY + 5}" x2="${midX}" y2="${yBottom - 4}" stroke="#94A3B8" stroke-width="1" stroke-dasharray="3 2"/>
+  <rect x="${midX - 48}" y="${midGapY - 9}" width="96" height="17" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+  <text x="${midX}" y="${midGapY + 4}" font-size="10" font-weight="600" fill="#475569" text-anchor="middle">底部悬空 ≈${it.y}</text>`;
+          }
+        } else if (it.type === 'basket') {
+          // 金属透气拉篮（网篮 + 两侧拉篮托架 + 底部悬空标注）
+          const bH = Math.max(26, Math.round(180 * scale));
+          const by = yMM(it.y) - bH;
+          const bBottomY = by + bH;
+          const midX = Math.round(innerX + innerW / 2);
+          svg += `
+  <rect x="${innerX + 6}" y="${bBottomY + 2}" width="${Math.max(10, innerW - 12)}" height="4" rx="2" fill="#64748B" fill-opacity="0.20"/>
+  <rect x="${innerX}" y="${by + 2}" width="5" height="${Math.max(12, bH - 6)}" rx="1" fill="#64748B"/>
+  <rect x="${innerR - 5}" y="${by + 2}" width="5" height="${Math.max(12, bH - 6)}" rx="1" fill="#64748B"/>
+  <rect x="${innerX + 5}" y="${by}" width="${innerW - 10}" height="5" rx="2" fill="#94A3B8" stroke="#475569" stroke-width="0.8"/>
+  <rect x="${innerX + 6}" y="${by + 5}" width="${innerW - 12}" height="${bH - 5}" rx="3" fill="url(#basketMesh)" stroke="#64748B" stroke-width="1.2"/>
+  <rect x="${midX - 34}" y="${by + Math.round(bH / 2) - 8}" width="68" height="16" rx="4" fill="#FFFFFF" fill-opacity="0.92" stroke="#CBD5E1" stroke-width="0.7"/>
+  <text x="${midX}" y="${by + Math.round(bH / 2) + 4}" font-size="10" font-weight="700" fill="#0369A1" text-anchor="middle">金属拉篮</text>`;
+          // 若是最底层悬空拉篮且距地 >= 100mm，清晰标出底部悬空高度（与抽屉保持一致）
+          const hasLowerItem = items.some(other => other.id !== it.id && other.y < it.y);
+          if (!hasLowerItem && it.y >= 100 && (yBottom - bBottomY) >= 24) {
+            const midGapY = Math.round((bBottomY + yBottom) / 2);
+            svg += `
+  <line x1="${midX}" y1="${bBottomY + 5}" x2="${midX}" y2="${yBottom - 4}" stroke="#94A3B8" stroke-width="1" stroke-dasharray="3 2"/>
+  <rect x="${midX - 48}" y="${midGapY - 9}" width="96" height="17" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+  <text x="${midX}" y="${midGapY + 4}" font-size="10" font-weight="600" fill="#475569" text-anchor="middle">底部悬空 ≈${it.y}</text>`;
+          }
+        }
+      });
+
+      // 如果该组底部没有抽屉/拉篮也没有低于 700mm 的层板或挂杆，标注底部留空提示
+      const hasBottomItem = items.some(it => (it.type === 'drawer1' || it.type === 'drawer2' || it.type === 'basket') || (it.type === 'shelf' && it.y <= 700) || (it.type === 'rod' && it.y <= 1150));
+      if (!hasBottomItem) {
+        const y600 = yMM(600);
+        svg += `
+  <line x1="${innerX + 2}" y1="${y600}" x2="${innerR - 2}" y2="${y600}" stroke="#D97706" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <rect x="${innerX + 8}" y="${Math.round((y600 + yBottom) / 2) - 22}" width="${Math.max(40, innerW - 16)}" height="44" rx="6" fill="#FFFBEB" fill-opacity="0.95" stroke="#F59E0B" stroke-width="1"/>
+  <text x="${Math.round(innerX + innerW / 2)}" y="${Math.round((y600 + yBottom) / 2) - 3}" font-size="11.5" font-weight="700" fill="#B45309" text-anchor="middle">底部留空区</text>
+  <text x="${Math.round(innerX + innerW / 2)}" y="${Math.round((y600 + yBottom) / 2) + 14}" font-size="10" fill="#78350F" text-anchor="middle">放行李箱 / 抽屉盒</text>`;
+      }
+
+      // 可点击热区（点击图纸直接切换左侧组）
+      svg += `<rect class="bay-hit" data-bay-idx="${br.idx}" x="${innerX}" y="${yTop}" width="${innerW}" height="${drawH}" fill="transparent" style="cursor:pointer;"/>`;
+    });
+
+    // 绘制 N+1 根银灰冲孔立柱（每根严格 26mm 宽，居中落地）
+    postLefts.forEach(px => {
+      const cx = px + Math.round(postW / 2);
+      svg += `
+  <rect x="${px}" y="${yPostTop}" width="${postW}" height="${yBottom - yPostTop - 5}" fill="url(#aluGrad)" stroke="#475569" stroke-width="0.9"/>
+  <rect x="${px - 2}" y="${yBottom - 5}" width="${postW + 4}" height="5" rx="1" fill="#334155"/>
+  <line x1="${cx}" y1="${yPostTop + 8}" x2="${cx}" y2="${yBottom - 10}" stroke="#334155" stroke-width="1.5" stroke-dasharray="3 8"/>`;
+    });
+
+    // 顶部总宽与每组柱间净距标注（精确标出单根立柱 26mm）
+    const dimTotalY = yTop - 62;
+    const dimBayY = yTop - 34;
+    const remWall = W - usedCabinetW;
+    const totalLabel = remWall > 0 ? `总占宽 ${usedCabinetW}（含${postsCount}根×26立柱，留余${remWall}）` : `总宽 ${usedCabinetW}（${fmtMeter(usedCabinetW)}米 · 含${postsCount}根×26立柱）`;
+    svg += `
+  <line x1="${x0}" y1="${dimTotalY - 8}" x2="${x0}" y2="${yTop - wallT - 2}" stroke="#94A3B8" stroke-width="0.9"/>
+  <line x1="${actualX1}" y1="${dimTotalY - 8}" x2="${actualX1}" y2="${yTop - wallT - 2}" stroke="#94A3B8" stroke-width="0.9"/>
+  <line x1="${x0 + 3}" y1="${dimTotalY}" x2="${actualX1 - 3}" y2="${dimTotalY}" stroke="#334155" stroke-width="1.3" marker-start="url(#arrowDark)" marker-end="url(#arrowDark)"/>
+  <rect x="${Math.round(areaCenterX - 165)}" y="${dimTotalY - 11}" width="330" height="22" rx="4" fill="#FFFFFF"/>
+  <text x="${areaCenterX}" y="${dimTotalY + 5}" font-size="12.5" font-weight="700" fill="#0F172A" text-anchor="middle">${esc(totalLabel)}</text>`;
+
+    bayRects.forEach((br, idx) => {
+      const lx = br.innerX;
+      const rx = br.innerR;
+      const mid = Math.round((lx + rx) / 2);
+      svg += `
+  <line x1="${lx}" y1="${dimBayY - 7}" x2="${lx}" y2="${yTop - wallT - 2}" stroke="#94A3B8" stroke-width="0.8"/>
+  <line x1="${rx}" y1="${dimBayY - 7}" x2="${rx}" y2="${yTop - wallT - 2}" stroke="#94A3B8" stroke-width="0.8"/>
+  <line x1="${lx + 3}" y1="${dimBayY}" x2="${rx - 3}" y2="${dimBayY}" stroke="#475569" stroke-width="1.1" marker-start="url(#arrowDark)" marker-end="url(#arrowDark)"/>
+  <rect x="${mid - 38}" y="${dimBayY - 9}" width="76" height="17" fill="#FFFFFF"/>
+  <text x="${mid}" y="${dimBayY + 4}" font-size="11.5" font-weight="${idx === state.activeBay ? '800' : '600'}" fill="${idx === state.activeBay ? '#1D4ED8' : '#334155'}" text-anchor="middle">净距 ${br.bay.width}</text>`;
+    });
+
+    // 左侧总高与顶部留空标注
+    const leftOuterX = Math.max(96, x0 - 94);
+    const leftInnerX = x0 - 46;
+    svg += `
+  <line x1="${leftOuterX - 10}" y1="${yTop}" x2="${x0 - leftWallT - 2}" y2="${yTop}" stroke="#94A3B8" stroke-width="0.9"/>
+  <line x1="${leftOuterX - 10}" y1="${yBottom}" x2="${x0 - leftWallT - 2}" y2="${yBottom}" stroke="#94A3B8" stroke-width="0.9"/>
+  <line x1="${leftOuterX}" y1="${yTop + 3}" x2="${leftOuterX}" y2="${yBottom - 3}" stroke="#334155" stroke-width="1.4" marker-start="url(#arrowDark)" marker-end="url(#arrowDark)"/>
+  <rect x="${leftOuterX - 68}" y="${Math.round((yTop + yBottom) / 2) - 24}" width="62" height="48" rx="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="${leftOuterX - 37}" y="${Math.round((yTop + yBottom) / 2) - 4}" font-size="12" font-weight="700" fill="#0F172A" text-anchor="middle">层高</text>
+  <text x="${leftOuterX - 37}" y="${Math.round((yTop + yBottom) / 2) + 14}" font-size="12" font-weight="700" fill="#0F172A" text-anchor="middle">${H}</text>`;
+
+    if (topGap > 0) {
+      svg += `
+  <line x1="${leftInnerX - 6}" y1="${yPostTop}" x2="${x0 - leftWallT - 2}" y2="${yPostTop}" stroke="#94A3B8" stroke-width="0.9"/>
+  <line x1="${leftInnerX}" y1="${yTop + 3}" x2="${leftInnerX}" y2="${yPostTop - 3}" stroke="#475569" stroke-width="1.1" marker-start="url(#arrowDark)" marker-end="url(#arrowDark)"/>
+  <text x="${leftInnerX - 6}" y="${Math.round((yTop + yPostTop) / 2) + 4}" font-size="11.5" font-weight="700" fill="#334155" text-anchor="end">${topGap}</text>`;
+    }
+
+    // 右侧蓝色重点标注：立柱高度
+    const rightBlueX = Math.min(930, actualX1 + 56);
+    svg += `
+  <line x1="${actualX1 + rightWallT + 2}" y1="${yPostTop}" x2="${rightBlueX + 12}" y2="${yPostTop}" stroke="#1D4ED8" stroke-width="1.1" stroke-dasharray="4 3"/>
+  <line x1="${actualX1 + rightWallT + 2}" y1="${yBottom}" x2="${rightBlueX + 12}" y2="${yBottom}" stroke="#1D4ED8" stroke-width="1.1"/>
+  <line x1="${rightBlueX}" y1="${yPostTop + 3}" x2="${rightBlueX}" y2="${yBottom - 3}" stroke="#1D4ED8" stroke-width="1.8" marker-start="url(#arrowBlue)" marker-end="url(#arrowBlue)"/>
+  <rect x="${rightBlueX + 10}" y="${Math.round((yPostTop + yBottom) / 2) - 27}" width="92" height="54" rx="6" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.2"/>
+  <text x="${rightBlueX + 56}" y="${Math.round((yPostTop + yBottom) / 2) - 5}" font-size="12" font-weight="700" fill="#1D4ED8" text-anchor="middle">银灰立柱</text>
+  <text x="${rightBlueX + 56}" y="${Math.round((yPostTop + yBottom) / 2) + 15}" font-size="13" font-weight="800" fill="#1E40AF" text-anchor="middle">${PH} (${fmtMeter(PH)}米)</text>`;
+
+    svg += `
+  <text x="${areaCenterX}" y="978" font-size="12" fill="#475569" text-anchor="middle">注：单根立柱宽 26mm，共 ${bom.posts} 根立柱（占 ${bom.posts * 26}mm）+ ${bom.groups} 组柱间净距；冲孔立柱高度后期可自由微调。</text>`;
+
+    // ================= 右半区：按实拍五金画对的侧面结构图 + 自动配件表 =================
+    const depthTip = state.depth >= 550 ? `实测深 ${state.depth}mm 充裕，不顶柜门/布帘` : `实测深 ${state.depth}mm，挂厚衣略紧凑`;
+    svg += `
+  <!-- 卡片 1：侧面结构示意（严格按实物配件：顶板靠墙 U型槽/墙固定 + 立柱居中落地 + 顶层板托） -->
+  <rect x="1070" y="122" width="484" height="332" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="1088" y="149" font-size="15" font-weight="700" fill="#0F172A">二、侧面结构与挂衣进深示意</text>
+  <text x="1300" y="149" font-size="11.5" fill="#1D4ED8" font-weight="600">立柱居中落地 · 顶板靠墙锁固</text>
+  <line x1="1086" y1="160" x2="1536" y2="160" stroke="#E2E8F0"/>
+
+  <!-- 侧视图（严格匹配实物配件结构） -->
+  <rect x="1112" y="188" width="15" height="222" fill="url(#wallHatch)" stroke="#334155" stroke-width="1.2"/>
+  <rect x="1112" y="176" width="136" height="12" fill="url(#wallHatch)" stroke="#334155" stroke-width="1.2"/>
+  <rect x="1102" y="410" width="152" height="13" fill="url(#floorHatch)" stroke="#334155" stroke-width="1.2"/>
+
+  <!-- 衣服侧影（立柱与背墙之间完全通透，无多余横杆） -->
+  <path d="M 1172 248 L 1136 262 L 1132 348 L 1212 348 L 1208 262 Z" fill="#DBEAFE" fill-opacity="0.58" stroke="#64748B" stroke-width="1.1"/>
+  <line x1="1172" y1="244" x2="1172" y2="258" stroke="#64748B" stroke-width="1.1"/>
+
+  <!-- 居中落地立柱 + 底部地面固定调节脚 -->
+  <rect x="1161" y="229" width="8" height="173" fill="url(#aluGrad)" stroke="#1E293B" stroke-width="1.1"/>
+  <!-- 实物地面固定配件（带螺纹杆与底座） -->
+  <line x1="1165" y1="402" x2="1165" y2="406" stroke="#334155" stroke-width="2"/>
+  <rect x="1156" y="405" width="18" height="5" rx="1" fill="#334155"/>
+
+  <!-- 顶层层板（后沿紧靠背墙，下方靠墙固定 L形码 + U型槽锁在墙上，中间坐落在对称顶层板托上） -->
+  <rect x="1127" y="222" width="72" height="7" fill="url(#shelfGrad)" stroke="#78716C" stroke-width="1.1"/>
+
+  <!-- 实物造型：左右对称顶层板托（从立柱顶端向前后托住顶板下底面） -->
+  <path d="M 1134 229 L 1196 229 L 1196 232 L 1173 232 L 1169 239 L 1161 239 L 1157 232 L 1134 232 Z" fill="#64748B" stroke="#334155" stroke-width="0.6"/>
+
+  <!-- 墙固定配件（严格按实拍图装在顶层板下沿与背墙夹角处：倒 L 形 ┌ 向下锁墙 + 靠墙 U型槽） -->
+  <path d="M 1127 229 L 1141 229 L 1141 233 L 1132 233 L 1132 245 L 1127 245 Z" fill="#DC2626"/>
+  <line x1="1117" y1="240" x2="1132" y2="240" stroke="#DC2626" stroke-width="2.2"/>
+  <circle cx="1117" cy="240" r="2.2" fill="#DC2626"/>
+
+  <!-- 顶层收纳箱侧面 -->
+  <rect x="1136" y="195" width="54" height="27" rx="3" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1"/>
+  <!-- 挂衣杆托 + 挂衣杆 -->
+  <circle cx="1172" cy="243" r="3.2" fill="#334155"/>
+
+  <!-- 进深前界线 -->
+  <line x1="1226" y1="189" x2="1226" y2="409" stroke="#1D4ED8" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <line x1="1127" y1="435" x2="1226" y2="435" stroke="#1D4ED8" stroke-width="1.2" marker-start="url(#arrowBlue)" marker-end="url(#arrowBlue)"/>
+  <text x="1176" y="449" font-size="11" font-weight="700" fill="#1D4ED8" text-anchor="middle">实测进深 ${state.depth}mm</text>
+
+  <!-- 侧图引出说明（精准对应实物配件位置） -->
+  <g font-size="12" fill="#334155">
+    <line x1="1192" y1="204" x2="1264" y2="204" stroke="#94A3B8" stroke-width="1"/>
+    <circle cx="1192" cy="204" r="2.3" fill="#475569"/>
+    <text x="1272" y="201" font-weight="700" fill="#0F172A">顶层留空 ${topGap} mm</text>
+    <text x="1272" y="217" font-size="11" fill="#64748B">放棉被、大号收纳箱</text>
+
+    <line x1="1132" y1="240" x2="1264" y2="262" stroke="#DC2626" stroke-width="1" stroke-dasharray="3 2"/>
+    <circle cx="1132" cy="240" r="2.3" fill="#DC2626"/>
+    <text x="1272" y="259" font-weight="700" fill="#B91C1C">顶板下沿墙固定 + U型槽</text>
+    <text x="1272" y="275" font-size="11" fill="#64748B">装在顶板下方锁住背墙防晃，上方平整好放物</text>
+
+    <line x1="1226" y1="322" x2="1264" y2="322" stroke="#1D4ED8" stroke-width="1"/>
+    <circle cx="1226" cy="322" r="2.3" fill="#1D4ED8"/>
+    <text x="1272" y="319" font-weight="700" fill="#1D4ED8">挂衣进深核对</text>
+    <text x="1272" y="335" font-size="11" fill="#64748B">${esc(depthTip)}</text>
+
+    <line x1="1174" y1="406" x2="1264" y2="394" stroke="#334155" stroke-width="1"/>
+    <circle cx="1174" cy="406" r="2.3" fill="#0F172A"/>
+    <text x="1272" y="391" font-weight="700" fill="#0F172A">${fmtMeter(PH)}米立柱居中 + 地面固定脚</text>
+    <text x="1272" y="407" font-size="11" fill="#64748B">立柱居中撑住顶层板托，调节脚直达地面承重</text>
+  </g>
+
+  <!-- 卡片 2：自动联动拆单配件表 -->
+  <rect x="1070" y="470" width="484" height="514" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="1088" y="497" font-size="15" font-weight="700" fill="#0F172A">三、本方案配置配件数量表（自动拆单）</text>
+  <rect x="1086" y="510" width="452" height="28" rx="4" fill="#F1F5F9"/>
+  <text x="1100" y="529" font-size="12" font-weight="700" fill="#334155">配件名称</text>
+  <text x="1316" y="529" font-size="12" font-weight="700" fill="#334155" text-anchor="middle">数量</text>
+  <text x="1360" y="529" font-size="12" font-weight="700" fill="#334155">联动说明</text>`;
+
+    // 渲染材料配件行（最多显示 12 行，每行紧凑清晰）
+    const listRows = bom.rows.slice(0, 12);
+    const rowH = Math.min(33, Math.floor(415 / Math.max(listRows.length, 1)));
+    listRows.forEach((r, idx) => {
+      const ry = 559 + idx * rowH;
+      svg += `
+  <text x="1100" y="${ry}" font-size="12.5" font-weight="600" fill="#0F172A">${esc(r.name)}</text>
+  <text x="1316" y="${ry}" font-size="13" font-weight="700" fill="#1D4ED8" text-anchor="middle">${r.qty} ${r.unit}</text>
+  <text x="1360" y="${ry}" font-size="11" fill="#64748B">${esc(r.note.slice(0, 16))}</text>
+  <line x1="1086" y1="${ry + Math.round(rowH * 0.34)}" x2="1538" y2="${ry + Math.round(rowH * 0.34)}" stroke="#F1F5F9"/>`;
+    });
+
+    svg += `
+  <text x="1088" y="970" font-size="11.5" fill="#64748B">* 以上为本格局配套清单；具体价格详见《铝小匠定制报价单》。</text>
+
+  <!-- 底部图签栏 -->
+  <line x1="25" y1="1002" x2="1575" y2="1002" stroke="#1E293B" stroke-width="1.4"/>
+  <rect x="25" y="1003" width="1550" height="52" fill="#F8FAFC"/>
+  <text x="48" y="1034" font-size="13" font-weight="700" fill="#0F172A">方案：${esc(fmtMeter(W) + 'm × ' + fmtMeter(H) + 'm（深' + Math.round(state.depth / 10) + 'cm）日式银灰 ' + bom.groups + ' 组')}</text>
+  <line x1="510" y1="1003" x2="510" y2="1055" stroke="#CBD5E1"/>
+  <text x="530" y="1034" font-size="12.5" fill="#475569">单位：mm（毫米） ｜ 说明：本图为初步格局参考，最终以现场复尺为准</text>
+  <line x1="1165" y1="1003" x2="1165" y2="1055" stroke="#CBD5E1"/>
+  <text x="1188" y="1034" font-size="13" font-weight="700" fill="#1D4ED8">${state.showBrand ? '铝小匠金属衣柜' : '金属衣柜方案图'}</text>
+  <text x="1552" y="1034" font-size="12.5" fill="#64748B" text-anchor="end">制图日期：${todayStr()}</text>
+</svg>`;
+    return svg;
+  }
+
+  // 生成全屋多房间汇总报价单 SVG（分房间小计 + 全屋合并总拆单 + 总价）
+  function buildCombinedQuoteSVG(combined) {
+    const isDetail = state.quoteMode === 'detail';
+    const W = 1120;
+    const rmCount = combined.roomSummaries.length;
+    const rmRowH = 44;
+    const rowCount = combined.allRows.length;
+    const rowH = 42;
+    const headerH = 196;
+    const rmSectionH = 38 + 38 + rmCount * rmRowH + 20;
+    const tableHeadH = 38 + 42;
+    const summaryH = combined.discount > 0 ? 156 : 124;
+    const footerH = 112;
+    const H = headerH + rmSectionH + tableHeadH + rowCount * rowH + summaryH + footerH + 46;
+
+    const custTitle = state.customer.trim() ? `${state.customer.trim()} · 全屋汇总报价单` : `全屋多房间汇总报价单`;
+    const brandTitle = state.showBrand ? `铝小匠金属衣柜 · ${custTitle}` : custTitle;
+    const roomNamesStr = combined.roomSummaries.map(x => x.cfg.room).join(' + ');
+
+    let svg = `<svg id="quoteSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
+  <rect x="0" y="0" width="${W}" height="${H}" fill="#FFFFFF"/>
+  <rect x="24" y="24" width="${W - 48}" height="${H - 48}" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+
+  <rect x="24" y="24" width="${W - 48}" height="106" rx="12" fill="#0F172A"/>
+  <rect x="24" y="96" width="${W - 48}" height="34" fill="#0F172A"/>
+  <rect x="52" y="50" width="6" height="52" rx="3" fill="#3B82F6"/>
+  <text x="72" y="75" font-size="25" font-weight="800" fill="#FFFFFF">${esc(brandTitle)}</text>
+  <text x="72" y="101" font-size="14" fill="#94A3B8">日式银灰落地立柱款（立柱居中承重） · 全屋多房间合并核价 · 透明配齐</text>
+  <text x="${W - 52}" y="76" font-size="13.5" fill="#CBD5E1" text-anchor="end">报价日期：${todayStr()}</text>
+  <text x="${W - 52}" y="100" font-size="13" fill="#60A5FA" font-weight="600" text-anchor="end">${isDetail ? '透明明细版' : '整套打包版'}</text>
+
+  <rect x="48" y="146" width="${W - 96}" height="56" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="68" y="179" font-size="14.5" font-weight="700" fill="#0F172A">包含房间（共 ${rmCount} 处）：${esc(roomNamesStr)}</text>
+  <text x="${W - 68}" y="179" font-size="14" font-weight="700" fill="#1D4ED8" text-anchor="end">全屋合计 ${combined.groups} 组（${combined.posts} 根立柱）</text>`;
+
+    // 一、各房间方案与分项小计
+    const rSecY = headerH + 26;
+    svg += `
+  <text x="52" y="${rSecY + 18}" font-size="15.5" font-weight="800" fill="#0F172A">一、各房间方案与分项报价一览</text>
+  <rect x="48" y="${rSecY + 30}" width="${W - 96}" height="38" rx="6" fill="#F1F5F9"/>
+  <text x="68" y="${rSecY + 54}" font-size="13" font-weight="700" fill="#334155">房间</text>
+  <text x="200" y="${rSecY + 54}" font-size="13" font-weight="700" fill="#334155">空间尺寸（宽×深×高）</text>
+  <text x="450" y="${rSecY + 54}" font-size="13" font-weight="700" fill="#334155">立柱与组数</text>
+  <text x="630" y="${rSecY + 54}" font-size="13" font-weight="700" fill="#334155">格局配置概要</text>
+  <text x="${W - 68}" y="${rSecY + 54}" font-size="13" font-weight="700" fill="#334155" text-anchor="end">房间小计 (元)</text>`;
+
+    combined.roomSummaries.forEach((item, idx) => {
+      const ry = rSecY + 68 + idx * rmRowH;
+      const c = item.cfg;
+      const b = item.bom;
+      if (idx % 2 === 1) {
+        svg += `<rect x="48" y="${ry}" width="${W - 96}" height="${rmRowH}" fill="#F8FAFC"/>`;
+      }
+      const descShort = item.layoutDesc.length > 22 ? item.layoutDesc.slice(0, 21) + '…' : item.layoutDesc;
+      svg += `
+  <text x="68" y="${ry + 27}" font-size="14" font-weight="700" fill="#0F172A">${idx + 1}. ${esc(c.room)}</text>
+  <text x="200" y="${ry + 27}" font-size="13" fill="#334155">${fmtMeter(c.totalWidth)}m × ${Math.round(c.depth/10)}cm × ${fmtMeter(c.roomHeight)}m</text>
+  <text x="450" y="${ry + 27}" font-size="13" fill="#1D4ED8" font-weight="600">${b.groups}组（${b.posts}根 ${fmtMeter(c.postHeight)}m）</text>
+  <text x="630" y="${ry + 27}" font-size="12.5" fill="#64748B">${esc(descShort)}</text>
+  <text x="${W - 68}" y="${ry + 27}" font-size="14.5" font-weight="800" fill="#0F172A" text-anchor="end">¥${fmtMoney(b.rawTotal)}</text>
+  <line x1="48" y1="${ry + rmRowH}" x2="${W - 48}" y2="${ry + rmRowH}" stroke="#E2E8F0"/>`;
+    });
+
+    // 二、全屋配件合并总拆单明细
+    const ty = rSecY + 68 + rmCount * rmRowH + 26;
+    svg += `
+  <text x="52" y="${ty + 18}" font-size="15.5" font-weight="800" fill="#0F172A">二、全屋合并配件与服务总清单</text>
+  <rect x="48" y="${ty + 30}" width="${W - 96}" height="42" rx="6" fill="#EFF6FF"/>
+  <text x="68" y="${ty + 56}" font-size="13.5" font-weight="700" fill="#1E3A8A">序号</text>
+  <text x="128" y="${ty + 56}" font-size="13.5" font-weight="700" fill="#1E3A8A">配件 / 服务项目</text>
+  <text x="420" y="${ty + 56}" font-size="13.5" font-weight="700" fill="#1E3A8A">说明</text>
+  <text x="720" y="${ty + 56}" font-size="13.5" font-weight="700" fill="#1E3A8A" text-anchor="middle">全屋总量</text>`;
+
+    if (isDetail) {
+      svg += `
+  <text x="860" y="${ty + 56}" font-size="13.5" font-weight="700" fill="#1E3A8A" text-anchor="end">单价 (元)</text>
+  <text x="${W - 68}" y="${ty + 56}" font-size="13.5" font-weight="700" fill="#1E3A8A" text-anchor="end">小计 (元)</text>`;
+    } else {
+      svg += `
+  <text x="${W - 68}" y="${ty + 56}" font-size="13.5" font-weight="700" fill="#1E3A8A" text-anchor="end">配置状态</text>`;
+    }
+
+    combined.allRows.forEach((r, idx) => {
+      const ry = ty + 72 + idx * rowH;
+      const isService = r.cat === '服务配套';
+      if (idx % 2 === 1) {
+        svg += `<rect x="48" y="${ry}" width="${W - 96}" height="${rowH}" fill="#F8FAFC"/>`;
+      }
+      svg += `
+  <text x="80" y="${ry + 27}" font-size="13" fill="#64748B" text-anchor="middle">${idx + 1}</text>
+  <text x="128" y="${ry + 27}" font-size="14" font-weight="700" fill="${isService ? '#B45309' : '#0F172A'}">${esc(r.name)}</text>
+  <text x="420" y="${ry + 27}" font-size="12.5" fill="#64748B">${esc(r.note)}</text>
+  <text x="720" y="${ry + 27}" font-size="14" font-weight="700" fill="#1D4ED8" text-anchor="middle">${r.qty} ${r.unit}</text>`;
+
+      if (isDetail) {
+        svg += `
+  <text x="860" y="${ry + 27}" font-size="13.5" fill="#475569" text-anchor="end">¥${fmtMoney(r.unitPrice)}</text>
+  <text x="${W - 68}" y="${ry + 27}" font-size="14.5" font-weight="700" fill="#0F172A" text-anchor="end">¥${fmtMoney(r.subtotal)}</text>`;
+      } else {
+        svg += `
+  <text x="${W - 68}" y="${ry + 27}" font-size="13" font-weight="600" fill="#15803D" text-anchor="end">✓ 已含在全屋总价内</text>`;
+      }
+      svg += `<line x1="48" y1="${ry + rowH}" x2="${W - 48}" y2="${ry + rowH}" stroke="#E2E8F0"/>`;
+    });
+
+    const sy = ty + 72 + rowCount * rowH + 18;
+    svg += `
+  <rect x="48" y="${sy}" width="${W - 96}" height="${summaryH - 12}" rx="10" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.3"/>`;
+
+    if (combined.discount > 0) {
+      svg += `
+  <text x="72" y="${sy + 38}" font-size="14" fill="#334155">全屋配件合计：¥${fmtMoney(combined.materialSubtotal)}　｜　全屋辅料 / 运费 / 安装：¥${fmtMoney(combined.serviceSubtotal)}</text>
+  <text x="72" y="${sy + 68}" font-size="14" font-weight="700" fill="#DC2626">全屋整单优惠 / 抹零：- ¥${fmtMoney(combined.discount)}（原价 ¥${fmtMoney(combined.rawTotal)}）</text>
+  <text x="72" y="${sy + 114}" font-size="18" font-weight="800" fill="#0F172A">全屋 ${rmCount} 个房间实付总价</text>
+  <text x="${W - 72}" y="${sy + 116}" font-size="34" font-weight="900" fill="#1D4ED8" text-anchor="end">¥${fmtMoney(combined.finalTotal)}</text>`;
+    } else {
+      svg += `
+  <text x="72" y="${sy + 42}" font-size="14" fill="#334155">全屋配件合计：${isDetail ? '¥' + fmtMoney(combined.materialSubtotal) : '按上述清单配齐'}　｜　全屋辅料 / 运费 / 安装：${isDetail ? '¥' + fmtMoney(combined.serviceSubtotal) : '已按组计入'}</text>
+  <text x="72" y="${sy + 86}" font-size="18" font-weight="800" fill="#0F172A">全屋 ${rmCount} 个房间参考总价</text>
+  <text x="${W - 72}" y="${sy + 88}" font-size="34" font-weight="900" fill="#1D4ED8" text-anchor="end">¥${fmtMoney(combined.finalTotal)}</text>`;
+    }
+
+    const fy = sy + summaryH + 6;
+    svg += `
+  <text x="52" y="${fy + 20}" font-size="12.5" font-weight="700" fill="#334155">报价说明：</text>
+  <text x="52" y="${fy + 42}" font-size="12" fill="#64748B">1. 本报价已汇总全屋 ${rmCount} 个房间格局与配套配件，不含外侧移门/布帘；后期增减配件据实核算。</text>
+  <text x="52" y="${fy + 62}" font-size="12" fill="#64748B">2. 全金属冲孔立柱落地承重，层板与挂衣杆高度后期可自行微调；最终尺寸以现场上门复尺为准。</text>
+</svg>`;
+    return svg;
+  }
+
+  // 生成客户报价单 SVG（自动区分单房间与全屋汇总）
+  function buildQuoteSVG(bom) {
+    if (state.rooms.length > 1 && state.quoteScope === 'all') {
+      return buildCombinedQuoteSVG(computeCombinedBOM());
+    }
+    const isDetail = state.quoteMode === 'detail';
+    const W = 1120;
+    const rowCount = bom.allRows.length;
+    const rowH = 44;
+    const headerH = 196;
+    const tableHeadH = 44;
+    const summaryH = bom.discount > 0 ? 156 : 124;
+    const footerH = 112;
+    const H = headerH + tableHeadH + rowCount * rowH + summaryH + footerH + 40;
+
+    const custLabel = state.customer.trim() ? `${state.customer.trim()}（${state.room}）` : `${state.room}金属衣柜`;
+    const brandTitle = state.showBrand ? '铝小匠金属衣柜 · 项目报价单' : '日式银灰金属衣柜 · 项目报价单';
+
+    let svg = `<svg id="quoteSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
+  <rect x="0" y="0" width="${W}" height="${H}" fill="#FFFFFF"/>
+  <rect x="24" y="24" width="${W - 48}" height="${H - 48}" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+
+  <!-- 顶部深色页头 -->
+  <rect x="24" y="24" width="${W - 48}" height="106" rx="12" fill="#0F172A"/>
+  <rect x="24" y="96" width="${W - 48}" height="34" fill="#0F172A"/>
+  <rect x="52" y="50" width="6" height="52" rx="3" fill="#3B82F6"/>
+  <text x="72" y="75" font-size="26" font-weight="800" fill="#FFFFFF">${esc(brandTitle)}</text>
+  <text x="72" y="101" font-size="14" fill="#94A3B8">日式银灰落地立柱款（立柱居中承重） · 透明配齐 · 按实际格局核价</text>
+  <text x="${W - 52}" y="76" font-size="13.5" fill="#CBD5E1" text-anchor="end">报价日期：${todayStr()}</text>
+  <text x="${W - 52}" y="100" font-size="13" fill="#60A5FA" font-weight="600" text-anchor="end">${isDetail ? '透明明细版' : '整套打包版'}</text>
+
+  <!-- 客户与空间概要条 -->
+  <rect x="48" y="146" width="${W - 96}" height="56" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="68" y="179" font-size="14.5" font-weight="700" fill="#0F172A">项目：${esc(custLabel)}</text>
+  <text x="410" y="179" font-size="14" fill="#334155">空间：<tspan font-weight="700" fill="#0F172A">${fmtMeter(state.totalWidth)}m宽 × ${Math.round(state.depth/10)}cm深 × ${fmtMeter(state.roomHeight)}m高</tspan></text>
+  <text x="${W - 68}" y="179" font-size="14" font-weight="700" fill="#1D4ED8" text-anchor="end">${bom.groups} 组（${bom.posts} 根 ${fmtMeter(state.postHeight)}米立柱）</text>`;
+
+    // 表头
+    const ty = headerH + 22;
+    svg += `
+  <rect x="48" y="${ty}" width="${W - 96}" height="${tableHeadH}" rx="6" fill="#EFF6FF"/>
+  <text x="68" y="${ty + 27}" font-size="13.5" font-weight="700" fill="#1E3A8A">序号</text>
+  <text x="128" y="${ty + 27}" font-size="13.5" font-weight="700" fill="#1E3A8A">配件 / 服务项目</text>
+  <text x="420" y="${ty + 27}" font-size="13.5" font-weight="700" fill="#1E3A8A">说明</text>
+  <text x="720" y="${ty + 27}" font-size="13.5" font-weight="700" fill="#1E3A8A" text-anchor="middle">数量</text>`;
+
+    if (isDetail) {
+      svg += `
+  <text x="860" y="${ty + 27}" font-size="13.5" font-weight="700" fill="#1E3A8A" text-anchor="end">单价 (元)</text>
+  <text x="${W - 68}" y="${ty + 27}" font-size="13.5" font-weight="700" fill="#1E3A8A" text-anchor="end">小计 (元)</text>`;
+    } else {
+      svg += `
+  <text x="${W - 68}" y="${ty + 27}" font-size="13.5" font-weight="700" fill="#1E3A8A" text-anchor="end">配置状态</text>`;
+    }
+
+    // 行渲染
+    bom.allRows.forEach((r, idx) => {
+      const ry = ty + tableHeadH + idx * rowH;
+      const isService = r.cat === '服务配套';
+      if (idx % 2 === 1) {
+        svg += `<rect x="48" y="${ry}" width="${W - 96}" height="${rowH}" fill="#F8FAFC"/>`;
+      }
+      svg += `
+  <text x="80" y="${ry + 28}" font-size="13" fill="#64748B" text-anchor="middle">${idx + 1}</text>
+  <text x="128" y="${ry + 28}" font-size="14" font-weight="700" fill="${isService ? '#B45309' : '#0F172A'}">${esc(r.name)}</text>
+  <text x="420" y="${ry + 28}" font-size="12.5" fill="#64748B">${esc(r.note)}</text>
+  <text x="720" y="${ry + 28}" font-size="14" font-weight="700" fill="#1D4ED8" text-anchor="middle">${r.qty} ${r.unit}</text>`;
+
+      if (isDetail) {
+        svg += `
+  <text x="860" y="${ry + 28}" font-size="13.5" fill="#475569" text-anchor="end">¥${fmtMoney(r.unitPrice)}</text>
+  <text x="${W - 68}" y="${ry + 28}" font-size="14.5" font-weight="700" fill="#0F172A" text-anchor="end">¥${fmtMoney(r.subtotal)}</text>`;
+      } else {
+        svg += `
+  <text x="${W - 68}" y="${ry + 28}" font-size="13" font-weight="600" fill="#15803D" text-anchor="end">✓ 已含在整套报价内</text>`;
+      }
+      svg += `<line x1="48" y1="${ry + rowH}" x2="${W - 48}" y2="${ry + rowH}" stroke="#E2E8F0"/>`;
+    });
+
+    // 合计卡片
+    const sy = ty + tableHeadH + rowCount * rowH + 18;
+    svg += `
+  <rect x="48" y="${sy}" width="${W - 96}" height="${summaryH - 12}" rx="10" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.3"/>`;
+
+    if (bom.discount > 0) {
+      svg += `
+  <text x="72" y="${sy + 38}" font-size="14" fill="#334155">配件合计：¥${fmtMoney(bom.materialSubtotal)}　｜　辅料 / 运费 / 安装：¥${fmtMoney(bom.serviceSubtotal)}</text>
+  <text x="72" y="${sy + 68}" font-size="14" font-weight="700" fill="#DC2626">整单优惠 / 抹零：- ¥${fmtMoney(bom.discount)}（原价 ¥${fmtMoney(bom.rawTotal)}）</text>
+  <text x="72" y="${sy + 114}" font-size="18" font-weight="800" fill="#0F172A">整套参考实付总价</text>
+  <text x="${W - 72}" y="${sy + 116}" font-size="34" font-weight="900" fill="#1D4ED8" text-anchor="end">¥${fmtMoney(bom.finalTotal)}</text>`;
+    } else {
+      svg += `
+  <text x="72" y="${sy + 42}" font-size="14" fill="#334155">配件合计：${isDetail ? '¥' + fmtMoney(bom.materialSubtotal) : '按上述清单配齐'}　｜　辅料 / 运费 / 安装：${isDetail ? '¥' + fmtMoney(bom.serviceSubtotal) : '已按组计入'}</text>
+  <text x="72" y="${sy + 86}" font-size="18" font-weight="800" fill="#0F172A">整套参考总价</text>
+  <text x="${W - 72}" y="${sy + 88}" font-size="34" font-weight="900" fill="#1D4ED8" text-anchor="end">¥${fmtMoney(bom.finalTotal)}</text>`;
+    }
+
+    // 底部备注
+    const fy = sy + summaryH + 6;
+    svg += `
+  <text x="52" y="${fy + 20}" font-size="12.5" font-weight="700" fill="#334155">报价说明：</text>
+  <text x="52" y="${fy + 42}" font-size="12" fill="#64748B">1. 本报价按以上格局与配件清单核算，不含外侧移门/布帘；后期增减层板、挂杆或抽屉按实际配件据实增减。</text>
+  <text x="52" y="${fy + 62}" font-size="12" fill="#64748B">2. 全金属冲孔立柱落地承重，层板与挂衣杆高度后期可自行微调；最终尺寸与方案以现场上门复尺为准。</text>
+</svg>`;
+    return svg;
+  }
+
+  // 生成微信文字版报价（多房间自动输出全屋逐房+总价汇总）
+  function buildWechatText(bom) {
+    const cust = state.customer.trim() ? `${state.customer.trim()} ` : '';
+    if (state.rooms.length > 1 && state.quoteScope === 'all') {
+      const comb = computeCombinedBOM();
+      const lines = [];
+      lines.push(`${cust}全屋日式银灰款参考报价（共 ${comb.roomSummaries.length} 个房间）：`);
+      comb.roomSummaries.forEach((item, idx) => {
+        const c = item.cfg;
+        const b = item.bom;
+        lines.push(`${idx + 1}. ${c.room}（${fmtMeter(c.totalWidth)}m宽×${fmtMeter(c.roomHeight)}m高 · ${b.groups}组）：${item.layoutDesc}，小计 ¥${fmtMoney(b.rawTotal)}`);
+      });
+      lines.push(`全屋合计：${comb.groups} 组（${comb.posts} 根立柱，含配件、辅料、运费及安装），参考总价 ¥${fmtMoney(comb.finalTotal)}${comb.discount > 0 ? `（已优惠 ¥${fmtMoney(comb.discount)}）` : ''}。`);
+      lines.push('每个房间的格局和配件都可以按穿衣习惯随时微调。');
+      return lines.join('\n');
+    }
+    const lines = [];
+    lines.push(`${cust}${state.room}日式银灰款参考报价（${fmtMeter(state.totalWidth)}m宽 × ${fmtMeter(state.roomHeight)}m高 · ${bom.groups}组）`);
+    lines.push(`配置清单：${fmtMeter(state.postHeight)}米立柱×${bom.posts}根、层板×${bom.topShelves + bom.midShelves}块（含上下托）、挂衣杆×${bom.rods}根（含底座）${bom.drawer1 ? `、悬空单抽×${bom.drawer1}` : ''}${bom.drawer2 ? `、悬空双抽×${bom.drawer2}` : ''}${bom.baskets ? `、金属拉篮×${bom.baskets}` : ''}${state.includeUChannel ? `、U型槽${bom.uMeters}米` : ''}，配齐墙固定、调节脚面盖与五金辅料。`);
+    const feeTags = [];
+    if (state.includeShipping) feeTags.push('含运费');
+    if (state.includeInstall) feeTags.push('含上门安装');
+    lines.push(`整套参考总价：¥${fmtMoney(bom.finalTotal)}${feeTags.length ? `（${feeTags.join('、')}）` : ''}${bom.discount > 0 ? `，已优惠 ¥${fmtMoney(bom.discount)}` : ''}。`);
+    lines.push('格局和配件都可以按你平时穿衣习惯随时调整。');
+    return lines.join('\n');
+  }
+
+  // 无损 SVG 转 2x 高清 PNG 下载（file:// 本地零跨域问题）
+  function exportSvgAsPng(svgEl, filename, scaleFactor) {
+    if (!svgEl) return;
+    const vb = svgEl.viewBox.baseVal;
+    const w = vb.width || 1600;
+    const h = vb.height || 1080;
+
+    // 克隆并清理仅编辑态可见的高亮元素，保证导出的客户图完全素净
+    const clone = svgEl.cloneNode(true);
+    clone.querySelectorAll('.editor-only, .bay-hit').forEach(el => el.remove());
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    const serializer = new XMLSerializer();
+    let svgStr = serializer.serializeToString(clone);
+
+    const dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(w * scaleFactor);
+      canvas.height = Math.round(h * scaleFactor);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.scale(scaleFactor, scaleFactor);
+      ctx.drawImage(img, 0, 0, w, h);
+
+      const isMobile = window.innerWidth <= 900 || /iPhone|iPad|iPod|Android|MicroMessenger/i.test(navigator.userAgent);
+      if (isMobile) {
+        const pngUrl = canvas.toDataURL('image/png');
+        document.getElementById('imgPreviewTitle').textContent = filename;
+        document.getElementById('imgPreviewEl').src = pngUrl;
+        document.getElementById('imgPreviewModal').classList.add('open');
+        showToast('已生成高清图，长按图片即可保存或发微信');
+        return;
+      }
+
+      canvas.toBlob(function(blob) {
+        if (!blob) {
+          showToast('导出失败，请换 Chrome 浏览器重试');
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('已导出高清图：' + filename);
+      }, 'image/png');
+    };
+    img.onerror = function() {
+      showToast('图片渲染失败，请重试');
+    };
+    img.src = dataUrl;
+  }
+
+  // 渲染全屋房间标签条与汇总顶栏
+  function renderRoomBar() {
+    syncActiveRoomToList();
+    const multi = state.rooms.length > 1;
+    document.getElementById('lblRoomsCount').textContent = `共 ${state.rooms.length} 个房间`;
+    document.getElementById('btnDeleteRoom').style.display = multi ? 'inline-flex' : 'none';
+    document.getElementById('btnExportAllDrawings').style.display = multi ? 'inline-flex' : 'none';
+    document.getElementById('quoteScopeBar').style.display = multi ? 'flex' : 'none';
+
+    const btnConfirm = document.getElementById('btnConfirmRoom');
+    btnConfirm.textContent = state.confirmed ? '✓ 本房间已确认（点取消）' : '✓ 确认当前房间';
+    btnConfirm.className = state.confirmed ? 'btn btn-light btn-xs' : 'btn btn-success btn-xs';
+
+    const pillsWrap = document.getElementById('roomPills');
+    pillsWrap.innerHTML = '';
+    state.rooms.forEach((rm, idx) => {
+      const rb = computeRoomBOM(rm, false);
+      const pill = document.createElement('button');
+      pill.className = 'room-pill' + (idx === state.activeRoomIdx ? ' active' : '');
+      pill.innerHTML = `${esc(rm.room)} <span class="rm-price">¥${fmtMoney(rb.rawTotal)}</span>${rm.confirmed ? '<span class="rm-ok">✓已确认</span>' : ''}`;
+      pill.onclick = () => { loadRoomIntoEditor(idx); renderAll(); };
+      pillsWrap.appendChild(pill);
+    });
+
+    if (multi) {
+      const comb = computeCombinedBOM();
+      document.getElementById('topTotalLabel').textContent = `全屋汇总（${comb.roomSummaries.length}个房间）：`;
+      document.getElementById('topTotalPrice').textContent = '¥' + fmtMoney(comb.finalTotal);
+      document.getElementById('btnScopeAll').className = state.quoteScope === 'all' ? 'btn btn-soft btn-xs' : 'btn btn-light btn-xs';
+      document.getElementById('btnScopeSingle').className = state.quoteScope === 'single' ? 'btn btn-soft btn-xs' : 'btn btn-light btn-xs';
+      document.getElementById('btnScopeSingle').textContent = `仅当前房间（${state.room}）`;
+    } else {
+      const bom = computeBOM();
+      document.getElementById('topTotalLabel').textContent = '当前客户报价：';
+      document.getElementById('topTotalPrice').textContent = '¥' + fmtMoney(bom.finalTotal);
+    }
+  }
+
+  // 渲染左侧 UI 与右侧画布
+  function renderAll() {
+    if (state.activeBay >= state.bays.length) state.activeBay = state.bays.length - 1;
+    syncActiveRoomToList();
+    const bom = computeBOM();
+
+    // 顶栏与全屋房间条
+    renderRoomBar();
+    document.getElementById('lblGroupSummary').textContent = `${bom.groups} 组（${bom.posts} 根立柱）`;
+    document.getElementById('lblPh2000').textContent = `¥${state.prices.post2000}/根`;
+    document.getElementById('lblPh2200').textContent = `¥${state.prices.post2200}/根`;
+    document.getElementById('lblPh2400').textContent = `¥${state.prices.post2400}/根`;
+
+    document.getElementById('lblUChannelVal').textContent = `${bom.uMeters} 米（¥${fmtMoney(bom.uMeters * state.prices.uChannelPerMeter)}）`;
+    document.getElementById('lblHardwareVal').textContent = `¥${fmtMoney(bom.groups * state.prices.hardwarePerGroup)}`;
+    document.getElementById('lblShippingVal').textContent = `¥${fmtMoney(bom.groups * state.prices.shippingPerGroup)}`;
+    document.getElementById('lblInstallVal').textContent = `¥${fmtMoney(bom.groups * state.prices.installPerGroup)}`;
+
+    document.getElementById('quickBomText').textContent =
+      `拆单速览：立柱 ${bom.posts} 根 · 层板 ${bom.topShelves + bom.midShelves} 块 · 挂杆 ${bom.rods} 根${bom.drawer1 + bom.drawer2 > 0 ? ` · 抽屉 ${bom.drawer1 + bom.drawer2} 组` : ''}${bom.baskets > 0 ? ` · 拉篮 ${bom.baskets} 套` : ''} · 总计 ¥${fmtMoney(bom.finalTotal)}`;
+
+    // 组按钮（同步显示当前所选模板名）
+    const tabsWrap = document.getElementById('bayTabs');
+    tabsWrap.innerHTML = '';
+    state.bays.forEach((b, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'bay-tab' + (idx === state.activeBay ? ' active' : '');
+      const tName = BAY_TPL_NAMES[b.tpl || 'custom'] || '可修改款';
+      btn.innerHTML = `第 ${idx + 1} 组 · ${b.width}<span>${tName}</span>`;
+      btn.onclick = () => { state.activeBay = idx; renderAll(); };
+      tabsWrap.appendChild(btn);
+    });
+
+    // 校验总占宽（各组柱间净距之和 + (N+1)×26mm 立柱宽）与房间总宽
+    const usedW = calcCabinetUsedWidth(state.bays);
+    const diffW = state.totalWidth - usedW;
+    const warnBox = document.getElementById('widthWarnBox');
+    if (diffW < 0 || diffW > 20) {
+      warnBox.style.display = 'flex';
+      document.getElementById('widthWarnText').textContent =
+        diffW < 0
+          ? `总占宽 ${usedW}mm 超出空间 ${-diffW}mm（含${state.bays.length + 1}×26立柱）`
+          : `总占宽 ${usedW}mm，距总宽差 ${diffW}mm`;
+    } else {
+      warnBox.style.display = 'none';
+    }
+
+    // 当前组字段与 6 大模板高亮
+    const curBay = state.bays[state.activeBay];
+    const curTpl = curBay.tpl || 'custom';
+    document.getElementById('inpBayWidth').value = curBay.width;
+    document.getElementById('chkTopShelf').checked = curBay.hasTopShelf;
+    const statusBadge = document.getElementById('bayTplStatus');
+    statusBadge.textContent = '当前：' + (BAY_TPL_NAMES[curTpl] || '可修改款');
+    statusBadge.classList.toggle('is-custom', curTpl === 'custom');
+    document.querySelectorAll('#bayTplGrid .tpl-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.bayTpl === curTpl);
+    });
+
+    // 渲染本组配件列表
+    const itemWrap = document.getElementById('bayItemList');
+    itemWrap.innerHTML = '';
+    if (curBay.items.length === 0) {
+      itemWrap.innerHTML = '<div style="text-align:center;color:#94A3B8;font-size:12.5px;padding:14px 0;">本组暂无内部配件，点上方按钮直接添加</div>';
+    } else {
+      const sorted = curBay.items.slice().sort((a, b) => b.y - a.y);
+      const typeNames = {
+        shelf: ['中层板（+中托）', 'dot-shelf'],
+        rod: ['挂衣杆（+底座）', 'dot-rod'],
+        drawer1: ['悬空单抽（+托）', 'dot-drawer1'],
+        drawer2: ['悬空双抽（+托）', 'dot-drawer2'],
+        basket: ['金属拉篮（+托架）', 'dot-basket']
+      };
+      sorted.forEach(it => {
+        const [label, dotCls] = typeNames[it.type];
+        const maxY = it.type === 'drawer2' ? state.postHeight - 430 : (it.type === 'drawer1' || it.type === 'basket' ? state.postHeight - 230 : state.postHeight - 50);
+        const minY = it.type === 'rod' ? 150 : 100;
+        const heightPrefix = (it.type === 'drawer1' || it.type === 'drawer2' || it.type === 'basket') ? '悬空' : '离地';
+        const row = document.createElement('div');
+        row.className = 'item-row';
+        row.innerHTML = `
+          <div class="item-row-top">
+            <span class="item-tag"><i class="dot ${dotCls}"></i>${label}</span>
+            <div style="display:flex;gap:4px;">
+              <button class="btn btn-light btn-xs" data-nudge="-50">-50</button>
+              <button class="btn btn-light btn-xs" data-nudge="50">+50</button>
+              <button class="btn btn-danger-soft btn-xs" data-del="1">删</button>
+            </div>
+          </div>
+          <div class="item-controls">
+            <span style="font-size:11.5px;color:#64748B;white-space:nowrap;">${heightPrefix}</span>
+            <input type="range" min="${minY}" max="${maxY}" step="10" value="${it.y}">
+            <input type="number" min="${minY}" max="${maxY}" step="10" value="${it.y}">
+            <span style="font-size:11px;color:#64748B;">mm</span>
+          </div>`;
+
+        const rng = row.querySelector('input[type="range"]');
+        const num = row.querySelector('input[type="number"]');
+        const applyY = (val) => {
+          const clamped = Math.max(minY, Math.min(maxY, Math.round(Number(val) || minY)));
+          it.y = clamped;
+          curBay.tpl = 'custom';
+          rng.value = clamped;
+          num.value = clamped;
+          renderSVGsOnly();
+        };
+        rng.oninput = (e) => applyY(e.target.value);
+        rng.onchange = () => renderAll();
+        num.onchange = (e) => { applyY(e.target.value); renderAll(); };
+        row.querySelectorAll('[data-nudge]').forEach(b => {
+          b.onclick = () => { applyY(it.y + Number(b.dataset.nudge)); renderAll(); };
+        });
+        row.querySelector('[data-del]').onclick = () => {
+          curBay.items = curBay.items.filter(x => x.id !== it.id);
+          curBay.tpl = 'custom';
+          renderAll();
+        };
+        itemWrap.appendChild(row);
+      });
+    }
+
+    renderSVGsOnly();
+  }
+
+  function renderSVGsOnly() {
+    syncActiveRoomToList();
+    const bom = computeBOM();
+    renderRoomBar();
+    const drawEl = document.getElementById('drawingContainer');
+    drawEl.innerHTML = buildDrawingSVG(bom);
+    drawEl.querySelectorAll('.bay-hit').forEach(hit => {
+      hit.onclick = () => {
+        state.activeBay = Number(hit.dataset.bayIdx);
+        renderAll();
+      };
+    });
+    document.getElementById('quoteContainer').innerHTML = buildQuoteSVG(bom);
+  }
+
+  // 多房间管理事件绑定
+  document.getElementById('btnConfirmRoom').onclick = () => {
+    state.confirmed = !state.confirmed;
+    syncActiveRoomToList();
+    renderAll();
+    showToast(state.confirmed ? `「${state.room}」已确认！可点「＋ 新增房间」继续画下个房间` : `已取消「${state.room}」确认标记`);
+  };
+  document.getElementById('btnAddRoom').onclick = () => {
+    syncActiveRoomToList();
+    const usedNames = new Set(state.rooms.map(r => r.room));
+    const nextName = ROOM_PRESET_NAMES.find(n => !usedNames.has(n)) || `房间${state.rooms.length + 1}`;
+    const newRoom = createRoomConfig(nextName);
+    state.rooms.push(newRoom);
+    loadRoomIntoEditor(state.rooms.length - 1);
+    renderAll();
+    showToast(`已新增「${nextName}」，画完可点「✓ 确认当前房间」`);
+  };
+  document.getElementById('btnDeleteRoom').onclick = () => {
+    if (state.rooms.length <= 1) return;
+    const removedName = state.room;
+    state.rooms.splice(state.activeRoomIdx, 1);
+    const nextIdx = Math.min(state.activeRoomIdx, state.rooms.length - 1);
+    state.activeRoomIdx = nextIdx;
+    // 直接载入目标房间而不把已删数据写回
+    const r = state.rooms[nextIdx];
+    state.room = r.room; state.confirmed = r.confirmed; state.totalWidth = r.totalWidth;
+    state.roomHeight = r.roomHeight; state.depth = r.depth; state.postHeight = r.postHeight;
+    state.hasLeftWall = r.hasLeftWall; state.hasRightWall = r.hasRightWall;
+    state.bays = r.bays; state.activeBay = Math.min(r.activeBay || 0, r.bays.length - 1);
+    state.includeUChannel = r.includeUChannel; state.includeHardware = r.includeHardware;
+    state.includeShipping = r.includeShipping; state.includeInstall = r.includeInstall;
+    loadRoomIntoEditor(nextIdx);
+    renderAll();
+    showToast(`已删除「${removedName}」`);
+  };
+  document.getElementById('btnScopeAll').onclick = () => { state.quoteScope = 'all'; renderAll(); };
+  document.getElementById('btnScopeSingle').onclick = () => { state.quoteScope = 'single'; renderAll(); };
+  document.getElementById('chkConfirmedOnly').onchange = (e) => { state.confirmedOnly = e.target.checked; renderAll(); };
+
+  // 事件绑定
+  document.getElementById('inpCustomer').oninput = (e) => { state.customer = e.target.value; renderSVGsOnly(); };
+  document.getElementById('selRoom').onchange = (e) => { state.room = e.target.value; syncActiveRoomToList(); renderAll(); };
+  document.getElementById('inpWidth').onchange = (e) => {
+    const val = Math.max(600, Math.min(6000, Number(e.target.value) || 1400));
+    state.totalWidth = val;
+    e.target.value = val;
+    equalizeBayWidths();
+    renderAll();
+  };
+  document.getElementById('inpHeight').onchange = (e) => {
+    const val = Math.max(2000, Math.min(3600, Number(e.target.value) || 2400));
+    state.roomHeight = val;
+    e.target.value = val;
+    renderAll();
+  };
+  document.getElementById('inpDepth').onchange = (e) => {
+    const val = Math.max(400, Math.min(1200, Number(e.target.value) || 600));
+    state.depth = val;
+    e.target.value = val;
+    renderAll();
+  };
+
+  function equalizeBayWidths() {
+    const equalGap = calcEqualBaySpacing(state.totalWidth, state.bays.length);
+    state.bays.forEach(b => { b.width = equalGap; });
+  }
+
+  document.querySelectorAll('[data-preset-size]').forEach(btn => {
+    btn.onclick = () => {
+      const [w, h, d, g] = btn.dataset.presetSize.split(',').map(Number);
+      state.totalWidth = w;
+      state.roomHeight = h;
+      state.depth = d;
+      document.getElementById('inpWidth').value = w;
+      document.getElementById('inpHeight').value = h;
+      document.getElementById('inpDepth').value = d;
+      state.bays = makeBasicBays(w, g, state.postHeight, false);
+      state.activeBay = 0;
+      renderAll();
+    };
+  });
+
+  document.getElementById('btnResetBasic').onclick = () => {
+    state.totalWidth = 1600; state.roomHeight = 2600; state.depth = 600; state.postHeight = 2000;
+    document.getElementById('inpWidth').value = 1600;
+    document.getElementById('inpHeight').value = 2600;
+    document.getElementById('inpDepth').value = 600;
+    syncPostHeightButtons();
+    state.bays = makeBasicBays(1600, 2, 2000, false);
+    state.activeBay = 0;
+    renderAll();
+  };
+
+  function syncPostHeightButtons() {
+    document.querySelectorAll('#postHeightGroup .seg-btn').forEach(b => {
+      b.classList.toggle('active', Number(b.dataset.ph) === state.postHeight);
+    });
+  }
+
+  document.querySelectorAll('#postHeightGroup .seg-btn').forEach(btn => {
+    btn.onclick = () => {
+      const oldH = state.postHeight;
+      const newH = Number(btn.dataset.ph);
+      state.postHeight = newH;
+      if (state.roomHeight < newH) {
+        state.roomHeight = newH;
+        document.getElementById('inpHeight').value = newH;
+      }
+      // 标准模板组自动按新立柱高度重算，自定义组微调顶部挂杆
+      state.bays.forEach(bay => {
+        if (bay.tpl && bay.tpl !== 'custom') {
+          bay.items = buildItemsForTpl(bay.tpl, newH);
+        } else {
+          bay.items.forEach(it => {
+            if (it.type === 'rod' && Math.abs(it.y - (oldH - 90)) <= 60) {
+              it.y = newH - 90;
+            } else if (it.y > newH - 60) {
+              it.y = newH - 90;
+            }
+          });
+        }
+      });
+      syncPostHeightButtons();
+      renderAll();
+    };
+  });
+
+  document.getElementById('btnAddBay').onclick = () => {
+    if (state.bays.length >= 6) { showToast('最多支持 6 组'); return; }
+    state.bays.push({
+      width: 800,
+      hasTopShelf: true,
+      tpl: 'basic',
+      items: buildItemsForTpl('basic', state.postHeight)
+    });
+    equalizeBayWidths();
+    state.activeBay = state.bays.length - 1;
+    renderAll();
+  };
+
+  document.getElementById('btnRemoveBay').onclick = () => {
+    if (state.bays.length <= 1) { showToast('至少保留 1 组'); return; }
+    state.bays.pop();
+    equalizeBayWidths();
+    state.activeBay = Math.min(state.activeBay, state.bays.length - 1);
+    renderAll();
+  };
+
+  document.getElementById('btnTplBasic').onclick = () => {
+    state.bays = makeBasicBays(state.totalWidth, state.bays.length, state.postHeight, false);
+    renderAll();
+  };
+  document.getElementById('btnTplDrawer').onclick = () => {
+    state.bays = makeBasicBays(state.totalWidth, state.bays.length, state.postHeight, true);
+    renderAll();
+  };
+  document.getElementById('btnEqualWidth').onclick = () => { equalizeBayWidths(); renderAll(); };
+  document.getElementById('btnFixWidth').onclick = () => {
+    const usedW = calcCabinetUsedWidth(state.bays);
+    state.totalWidth = usedW;
+    document.getElementById('inpWidth').value = usedW;
+    renderAll();
+  };
+
+  document.getElementById('inpBayWidth').onchange = (e) => {
+    const val = Math.max(300, Math.min(1500, Math.round(Number(e.target.value) || 700)));
+    // 保持各组柱间间距一致：修改某一组净距时，默认只改当前组（若想全组统一可点「一键均分」）
+    state.bays[state.activeBay].width = val;
+    e.target.value = val;
+    renderAll();
+  };
+  document.getElementById('chkTopShelf').onchange = (e) => {
+    state.bays[state.activeBay].hasTopShelf = e.target.checked;
+    state.bays[state.activeBay].tpl = 'custom';
+    renderAll();
+  };
+
+  // 单组 6 大标准模板 + 清空
+  document.querySelectorAll('[data-bay-tpl]').forEach(btn => {
+    btn.onclick = () => {
+      const bay = state.bays[state.activeBay];
+      const tpl = btn.dataset.bayTpl;
+      if (tpl === 'clear') {
+        bay.items = [];
+        bay.tpl = 'custom';
+      } else {
+        bay.hasTopShelf = true;
+        bay.tpl = tpl;
+        bay.items = buildItemsForTpl(tpl, state.postHeight);
+      }
+      renderAll();
+    };
+  });
+
+  // 添加配件按钮（自动进入可修改款）
+  document.querySelectorAll('[data-add]').forEach(btn => {
+    btn.onclick = () => {
+      const bay = state.bays[state.activeBay];
+      const type = btn.dataset.add;
+      const PH = state.postHeight;
+      let y = Math.round(PH * 0.5 / 50) * 50;
+      if (type === 'rod') {
+        const hasTopRod = bay.items.some(i => i.type === 'rod' && i.y > PH - 300);
+        y = hasTopRod ? Math.round(PH * 0.48 / 50) * 50 : PH - 90;
+      } else if (type === 'shelf') {
+        const existing = bay.items.filter(i => i.type === 'shelf').map(i => i.y);
+        while (existing.some(ey => Math.abs(ey - y) < 120) && y > 350) y -= 300;
+      } else if (type === 'drawer1' || type === 'drawer2') {
+        y = 300;
+        const hasLow = bay.items.some(i => (i.type === 'drawer1' || i.type === 'drawer2' || i.type === 'basket') && i.y < 520);
+        if (hasLow) y = 760;
+      } else if (type === 'basket') {
+        y = 300;
+        const basketsInBay = bay.items.filter(i => i.type === 'basket' || i.type === 'drawer1' || i.type === 'drawer2').map(i => i.y);
+        while (basketsInBay.some(by => Math.abs(by - y) < 220) && y < PH - 300) y += 240;
+      }
+      bay.items.push({ id: nextId(), type, y });
+      bay.tpl = 'custom';
+      renderAll();
+    };
+  });
+
+  // 计价与开关
+  document.getElementById('chkLeftWall').onchange = (e) => { state.hasLeftWall = e.target.checked; renderSVGsOnly(); };
+  document.getElementById('chkRightWall').onchange = (e) => { state.hasRightWall = e.target.checked; renderSVGsOnly(); };
+  document.getElementById('chkUChannel').onchange = (e) => { state.includeUChannel = e.target.checked; renderAll(); };
+  document.getElementById('chkHardware').onchange = (e) => { state.includeHardware = e.target.checked; renderAll(); };
+  document.getElementById('chkShipping').onchange = (e) => { state.includeShipping = e.target.checked; renderAll(); };
+  document.getElementById('chkInstall').onchange = (e) => { state.includeInstall = e.target.checked; renderAll(); };
+  document.getElementById('inpDiscount').oninput = (e) => { state.discount = Math.max(0, Number(e.target.value) || 0); renderAll(); };
+  document.getElementById('selQuoteMode').onchange = (e) => { state.quoteMode = e.target.value; renderSVGsOnly(); };
+  document.getElementById('selWoodColor').onchange = (e) => { state.woodColor = e.target.value; renderSVGsOnly(); };
+  document.getElementById('chkBrand').onchange = (e) => { state.showBrand = e.target.checked; renderSVGsOnly(); };
+  document.getElementById('chkShowClothes').onchange = (e) => { state.showClothes = e.target.checked; renderSVGsOnly(); };
+  document.getElementById('chkPriceOnDrawing').onchange = (e) => { state.showPriceOnDrawing = e.target.checked; renderSVGsOnly(); };
+
+  // 视图切换
+  document.querySelectorAll('.view-tab').forEach(tab => {
+    tab.onclick = () => {
+      state.activeView = tab.dataset.view;
+      document.querySelectorAll('.view-tab').forEach(t => t.classList.toggle('active', t === tab));
+      document.getElementById('paneDrawing').style.display = state.activeView === 'drawing' ? 'block' : 'none';
+      document.getElementById('paneQuote').style.display = state.activeView === 'quote' ? 'block' : 'none';
+    };
+  });
+
+  // 导出按钮（文件名优先以「客户称呼 / 小区」命名，多房间自动带房间名或全屋汇总）
+  function buildFilePrefix(bom) {
+    const cleanCust = state.customer.trim().replace(/[\\/:*?"<>|]/g, '_');
+    if (cleanCust) return cleanCust;
+    return `铝小匠_${fmtMeter(state.totalWidth)}m×${fmtMeter(state.roomHeight)}m_${bom.groups}组`;
+  }
+  document.getElementById('btnExportDrawing').onclick = () => {
+    const bom = computeBOM();
+    const roomSuffix = state.rooms.length > 1 ? `_${state.room.replace(/[\\/:*?"<>| ]/g, '')}` : '';
+    const fname = `${buildFilePrefix(bom)}${roomSuffix}_格局图.png`;
+    exportSvgAsPng(document.getElementById('drawingSvg'), fname, 2);
+  };
+  document.getElementById('btnExportAllDrawings').onclick = () => {
+    syncActiveRoomToList();
+    const origIdx = state.activeRoomIdx;
+    const total = state.rooms.length;
+    showToast(`正在依次导出全屋 ${total} 个房间的格局图…`);
+    let i = 0;
+    function exportNext() {
+      if (i >= total) {
+        loadRoomIntoEditor(origIdx);
+        renderAll();
+        showToast(`全屋 ${total} 个房间的格局图已全部导出！`);
+        return;
+      }
+      loadRoomIntoEditor(i);
+      renderSVGsOnly();
+      const bom = computeBOM();
+      const roomSuffix = `_${state.room.replace(/[\\/:*?"<>| ]/g, '')}`;
+      const fname = `${buildFilePrefix(bom)}${roomSuffix}_格局图.png`;
+      exportSvgAsPng(document.getElementById('drawingSvg'), fname, 2);
+      i += 1;
+      setTimeout(exportNext, 450);
+    }
+    exportNext();
+  };
+  document.getElementById('btnExportQuote').onclick = () => {
+    const bom = computeBOM();
+    const isAll = state.rooms.length > 1 && state.quoteScope === 'all';
+    const tag = isAll ? '_全屋汇总报价单.png' : (state.rooms.length > 1 ? `_${state.room.replace(/[\\/:*?"<>| ]/g, '')}_报价单.png` : '_报价单.png');
+    const fname = `${buildFilePrefix(bom)}${tag}`;
+    exportSvgAsPng(document.getElementById('quoteSvg'), fname, 2);
+  };
+  document.getElementById('btnCopyText').onclick = async () => {
+    const txt = buildWechatText(computeBOM());
+    try {
+      await navigator.clipboard.writeText(txt);
+      showToast('微信文字报价已复制，直接去粘贴即可！');
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('微信文字报价已复制！');
+    }
+  };
+
+  // 单价设置弹窗
+  const modal = document.getElementById('priceModal');
+  function openPriceModal() {
+    const wrap = document.getElementById('priceFieldsWrap');
+    wrap.innerHTML = '';
+    PRICE_META.forEach(m => {
+      const div = document.createElement('div');
+      div.className = 'field';
+      div.innerHTML = `<label>${m.label}</label><input type="number" step="1" min="0" data-pkey="${m.key}" value="${state.prices[m.key]}">`;
+      wrap.appendChild(div);
+    });
+    modal.classList.add('open');
+  }
+  document.getElementById('btnOpenPrices').onclick = openPriceModal;
+  document.getElementById('btnClosePrices').onclick = () => modal.classList.remove('open');
+  document.getElementById('btnCancelPrices').onclick = () => modal.classList.remove('open');
+  document.getElementById('btnCloseImgPreview').onclick = () => document.getElementById('imgPreviewModal').classList.remove('open');
+  document.getElementById('btnSavePrices').onclick = () => {
+    modal.querySelectorAll('[data-pkey]').forEach(inp => {
+      state.prices[inp.dataset.pkey] = Math.max(0, Number(inp.value) || 0);
+    });
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.prices)); } catch (e) {}
+    modal.classList.remove('open');
+    renderAll();
+    showToast('新单价已保存并重新算价！');
+  };
+  document.getElementById('btnResetPrices').onclick = () => {
+    state.prices = Object.assign({}, DEFAULT_PRICES);
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    openPriceModal();
+    renderAll();
+    showToast('已恢复默认零售单价');
+  };
+
+  // 首次渲染
+  renderAll();
+})();
+</script>
+</body>
+</html>
